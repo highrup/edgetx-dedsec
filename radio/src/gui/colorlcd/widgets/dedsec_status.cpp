@@ -52,6 +52,23 @@ static std::string gpsCoordinateText(mixsrc_t source, bool latitude)
                   : getGPSCoord(item->gps.longitude, "EW", true);
 }
 
+static std::string gpsCompactCoordinateText(mixsrc_t source, bool latitude)
+{
+  TelemetryItem* item = gpsItemForSource(source);
+  if (!item || !item->isAvailable()) return "--";
+
+  const int32_t coordinate =
+      latitude ? item->gps.latitude : item->gps.longitude;
+  const uint32_t magnitude = coordinate < 0
+                                 ? (uint32_t)(-(int64_t)coordinate)
+                                 : (uint32_t)coordinate;
+  char text[20];
+  snprintf(text, sizeof(text), "%s%lu.%05lu", coordinate < 0 ? "-" : "",
+           (unsigned long)(magnitude / 1000000),
+           (unsigned long)((magnitude % 1000000) / 10));
+  return text;
+}
+
 static std::string sourceValueText(mixsrc_t source)
 {
   if (source == MIXSRC_NONE) return "--";
@@ -374,15 +391,20 @@ class GpsLocatorWidget : public DedsecWindowWidget
     const mixsrc_t heading = widgetData->options[8].value.unsignedValue;
     const bool fix = gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude);
 
-    const std::string latText = gpsCoordinateText(latitude, true);
-    const std::string lonText = gpsCoordinateText(longitude, false);
+    const std::string latText = gpsCompactCoordinateText(latitude, true);
+    const std::string lonText = gpsCompactCoordinateText(longitude, false);
     const std::string satText = sourceValueText(satellites);
     const std::string distText = sourceValueText(distance);
     const std::string headingText = sourceValueText(heading);
     char text[160];
+    static const char* scanningText[] = {
+        "  SCANNING", "  SCANNING.", "  SCANNING..", "  SCANNING..."};
+    const char* statusText =
+        fix ? "  [ GPS FIX ]"
+            : scanningText[(get_tmr10ms() / 100) % 4];
     snprintf(text, sizeof(text),
              "%s\n  LAT: %s\n  LON: %s\n  SAT: %s\n  DST: %s\n  HDG: %s",
-             fix ? "[ GPS FIX ]" : "  SCANNING...  ", latText.c_str(),
+             statusText, latText.c_str(),
              lonText.c_str(), satText.c_str(), distText.c_str(),
              headingText.c_str());
     bodyLabel->setText(text);
@@ -446,7 +468,7 @@ class GpsLocatorWidget : public DedsecWindowWidget
     bodyLabel = new StaticText(
         this, {dataX, TITLE_HEIGHT + PAD_TINY, width() - dataX - PAD_SMALL,
                height() - TITLE_HEIGHT - PAD_TINY},
-        "  SCANNING...\n  LAT: --\n  LON: --\n  SAT: --\n  DST: --\n  HDG: --",
+        "  SCANNING\n  LAT: --\n  LON: --\n  SAT: --\n  DST: --\n  HDG: --",
         COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
   }
 
