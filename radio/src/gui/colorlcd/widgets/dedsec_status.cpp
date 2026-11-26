@@ -25,6 +25,33 @@ static bool sourceIsFresh(mixsrc_t source)
   return item.isAvailable() && !item.isOld();
 }
 
+static TelemetryItem* gpsItemForSource(mixsrc_t source)
+{
+  if (source < MIXSRC_FIRST_TELEM || source > MIXSRC_LAST_TELEM)
+    return nullptr;
+
+  const uint8_t sensor = (source - MIXSRC_FIRST_TELEM) / 3;
+  if (g_model.telemetrySensors[sensor].unit != UNIT_GPS) return nullptr;
+  return &telemetryItems[sensor];
+}
+
+static bool gpsSourceHasFix(mixsrc_t source)
+{
+  TelemetryItem* item = gpsItemForSource(source);
+  return TELEMETRY_STREAMING() && item && item->isAvailable() &&
+         !item->isOld() &&
+         (item->gps.latitude != 0 || item->gps.longitude != 0);
+}
+
+static std::string gpsCoordinateText(mixsrc_t source, bool latitude)
+{
+  TelemetryItem* item = gpsItemForSource(source);
+  if (!item || !item->isAvailable()) return "--";
+
+  return latitude ? getGPSCoord(item->gps.latitude, "NS", true)
+                  : getGPSCoord(item->gps.longitude, "EW", true);
+}
+
 static std::string sourceValueText(mixsrc_t source)
 {
   if (source == MIXSRC_NONE) return "--";
@@ -187,7 +214,7 @@ class SystemStatusWidget : public DedsecWindowWidget
         widgetData->options[6].value.unsignedValue;
     const bool telemetry = TELEMETRY_STREAMING();
     const bool armed = armSource > MIXSRC_NONE && getValue(armSource) > 0;
-    const bool gps = telemetry && sourceIsFresh(gpsSource);
+    const bool gps = gpsSourceHasFix(gpsSource);
     const bool buzzer = telemetry && sourceIsFresh(buzzerSource);
 
     armedLabel->setText(armed ? "[ ARMED ]" : "  ARMED  ");
@@ -345,11 +372,10 @@ class GpsLocatorWidget : public DedsecWindowWidget
     const mixsrc_t satellites = widgetData->options[6].value.unsignedValue;
     const mixsrc_t distance = widgetData->options[7].value.unsignedValue;
     const mixsrc_t heading = widgetData->options[8].value.unsignedValue;
-    const bool fix = TELEMETRY_STREAMING() && sourceIsFresh(latitude) &&
-                     sourceIsFresh(longitude);
+    const bool fix = gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude);
 
-    const std::string latText = sourceValueText(latitude);
-    const std::string lonText = sourceValueText(longitude);
+    const std::string latText = gpsCoordinateText(latitude, true);
+    const std::string lonText = gpsCoordinateText(longitude, false);
     const std::string satText = sourceValueText(satellites);
     const std::string distText = sourceValueText(distance);
     const std::string headingText = sourceValueText(heading);
@@ -465,12 +491,11 @@ class LastLocationWidget : public DedsecWindowWidget
     auto widgetData = getPersistentData();
     const mixsrc_t latitude = widgetData->options[4].value.unsignedValue;
     const mixsrc_t longitude = widgetData->options[5].value.unsignedValue;
-    const bool fix = TELEMETRY_STREAMING() && sourceIsFresh(latitude) &&
-                     sourceIsFresh(longitude);
+    const bool fix = gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude);
 
     if (fix) {
-      lastLatitude = sourceValueText(latitude);
-      lastLongitude = sourceValueText(longitude);
+      lastLatitude = gpsCoordinateText(latitude, true);
+      lastLongitude = gpsCoordinateText(longitude, false);
       lastFixTime = get_tmr10ms();
       hasFix = true;
     }
@@ -849,6 +874,17 @@ class GimbalControlWidget : public DedsecWindowWidget
       lv_obj_set_width(recordBadge->getLvObj(), recordWidth);
       lv_obj_set_width(recordLabel->getLvObj(), recordWidth);
     }
+    if (monitorBadge && monitorLabel) {
+      auto widgetData = getPersistentData();
+      const bool digital =
+          widgetData->options[10].value.unsignedValue == 2;
+      const coord_t monitorWidth = digital ? 84 : 78;
+      monitorLabel->setText(digital ? "fpv > digital" : "fpv > analog");
+      lv_obj_set_x(monitorBadge->getLvObj(),
+                   width() - PAD_SMALL - monitorWidth);
+      lv_obj_set_width(monitorBadge->getLvObj(), monitorWidth);
+      lv_obj_set_width(monitorLabel->getLvObj(), monitorWidth - 4);
+    }
 
     // Preserve the GIF timing: five distinct frames, each held for 200 ms,
     // looping continuously with no duplicated frame or added pause.
@@ -1071,6 +1107,8 @@ const WidgetOption GimbalControlWidget::options[] = {
     {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"Prearm source", WidgetOption::Source, MIXSRC_NONE},
+    {"FPV mode", WidgetOption::Choice, {1}, {}, {}, nullptr, "",
+     {"Analog", "Digital"}},
     {nullptr, WidgetOption::Bool}};
 
 template <class T>
