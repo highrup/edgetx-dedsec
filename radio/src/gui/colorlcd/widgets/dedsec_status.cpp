@@ -63,9 +63,11 @@ static std::string gpsCompactCoordinateText(mixsrc_t source, bool latitude)
                                  ? (uint32_t)(-(int64_t)coordinate)
                                  : (uint32_t)coordinate;
   char text[20];
-  snprintf(text, sizeof(text), "%s%lu.%05lu", coordinate < 0 ? "-" : "",
+  const char direction = latitude ? (coordinate >= 0 ? 'N' : 'S')
+                                  : (coordinate >= 0 ? 'E' : 'W');
+  snprintf(text, sizeof(text), "%lu.%04lu°%c",
            (unsigned long)(magnitude / 1000000),
-           (unsigned long)((magnitude % 1000000) / 10));
+           (unsigned long)((magnitude % 1000000) / 100), direction);
   return text;
 }
 
