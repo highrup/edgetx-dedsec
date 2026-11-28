@@ -339,7 +339,7 @@ class FlightLogWidget : public DedsecWindowWidget
     snprintf(text, sizeof(text),
              "SESSION: %02u:%02u\nLINK: %s\nREC: %s", minutes, seconds,
              linked ? "[ ONLINE ]" : "  OFFLINE  ",
-             recording ? "[ ACTIVE ]" : "  STOPPED  ");
+             recording ? "> ACTIVE" : "> INACTIVE");
     bodyLabel->setText(text);
   }
 
@@ -361,7 +361,7 @@ class FlightLogWidget : public DedsecWindowWidget
     bodyLabel = new StaticText(
         this, {PAD_SMALL, TITLE_HEIGHT + PAD_TINY, width() - 2 * PAD_SMALL,
                height() - TITLE_HEIGHT - PAD_TINY},
-        "SESSION: 00:00\nLINK:   OFFLINE\nREC:  STOPPED",
+        "SESSION: 00:00\nLINK:   OFFLINE\nREC: > INACTIVE",
         COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
     flightIcon =
         new StaticIcon(this, width() - 51, height() - 56,
@@ -649,7 +649,7 @@ class AttitudeWidget : public DedsecWindowWidget
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
     rollLabel->setText(readout);
-    statusLabel->setText(live ? "[ LIVE ]" : "STANDBY");
+    statusLabel->setText(live ? "[ LIVE FEED ]" : "DISCONNECTED");
     snprintf(readout, sizeof(readout), "P%+ld", (long)pitch);
     pitchLabel->setText(readout);
   }
@@ -715,7 +715,7 @@ class AttitudeWidget : public DedsecWindowWidget
     statusLabel = new StaticText(
         this, {PAD_SMALL + readoutWidth, readoutY, readoutWidth,
                EdgeTxStyles::STD_FONT_HEIGHT},
-        "STANDBY", COLOR_THEME_PRIMARY2_INDEX, FONT(XS) | CENTERED);
+        "DISCONNECTED", COLOR_THEME_PRIMARY2_INDEX, FONT(XS) | CENTERED);
     pitchLabel = new StaticText(
         this, {PAD_SMALL + readoutWidth * 2, readoutY, readoutWidth,
                EdgeTxStyles::STD_FONT_HEIGHT},
@@ -893,8 +893,22 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     if (recordBadge && recordLabel) {
       const bool recording = TELEMETRY_STREAMING();
-      const coord_t recordWidth = recording ? 30 : 36;
-      recordLabel->setText(recording ? "rec:" : "play >");
+      const uint32_t now = get_tmr10ms();
+      const coord_t recordWidth = recording ? 66 : 36;
+      if (recording) {
+        if (!telemetryWasStreaming) telemetryStart10ms = now;
+        const uint32_t elapsedSeconds = (now - telemetryStart10ms) / 100;
+        const uint32_t minutes = elapsedSeconds / 60;
+        const uint32_t seconds = elapsedSeconds % 60;
+        char recordText[20];
+        snprintf(recordText, sizeof(recordText), "rec: %02lu:%02lu",
+                 (unsigned long)minutes, (unsigned long)seconds);
+        recordLabel->setText(recordText);
+      } else {
+        telemetryStart10ms = now;
+        recordLabel->setText("play >");
+      }
+      telemetryWasStreaming = recording;
       lv_obj_set_width(recordBadge->getLvObj(), recordWidth);
       lv_obj_set_width(recordLabel->getLvObj(), recordWidth);
     }
@@ -1107,6 +1121,8 @@ class GimbalControlWidget : public DedsecWindowWidget
   StaticText* modeLabel = nullptr;
   Window* recordBadge = nullptr;
   StaticText* recordLabel = nullptr;
+  uint32_t telemetryStart10ms = 0;
+  bool telemetryWasStreaming = false;
   Window* monitorBadge = nullptr;
   StaticText* monitorLabel = nullptr;
   lv_obj_t* boxes[2] = {nullptr};
