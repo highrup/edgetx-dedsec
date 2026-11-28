@@ -613,7 +613,12 @@ class AttitudeWidget : public DedsecWindowWidget
     auto widgetData = getPersistentData();
     const mixsrc_t rollSource = widgetData->options[4].value.unsignedValue;
     const mixsrc_t pitchSource = widgetData->options[5].value.unsignedValue;
-    const bool live = sourceIsLive(rollSource) && sourceIsLive(pitchSource);
+    const mixsrc_t telemetrySource =
+        widgetData->options[6].value.unsignedValue;
+    const bool attitudeAvailable =
+        sourceIsLive(rollSource) && sourceIsLive(pitchSource);
+    const bool liveFeed =
+        TELEMETRY_STREAMING() && sourceIsFresh(telemetrySource);
     const bool rollTelemetry = rollSource >= MIXSRC_FIRST_TELEM &&
                                rollSource <= MIXSRC_LAST_TELEM;
     const bool pitchTelemetry = pitchSource >= MIXSRC_FIRST_TELEM &&
@@ -624,8 +629,10 @@ class AttitudeWidget : public DedsecWindowWidget
     const int32_t pitchValue = pitchTelemetry
                                    ? sourceDisplayValue(pitchSource)
                                    : calcRESXto100(getValue(pitchSource)) * 45 / 100;
-    const int32_t roll = live ? limit<int32_t>(-60, rollValue, 60) : 0;
-    const int32_t pitch = live ? limit<int32_t>(-45, pitchValue, 45) : 0;
+    const int32_t roll =
+        attitudeAvailable ? limit<int32_t>(-60, rollValue, 60) : 0;
+    const int32_t pitch =
+        attitudeAvailable ? limit<int32_t>(-45, pitchValue, 45) : 0;
 
     const float angle = roll * 3.14159265f / 180.0f;
     const float cs = cosf(angle);
@@ -649,7 +656,7 @@ class AttitudeWidget : public DedsecWindowWidget
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
     rollLabel->setText(readout);
-    statusLabel->setText(live ? "[ LIVE FEED ]" : "DISCONNECTED");
+    statusLabel->setText(liveFeed ? "[ LIVE FEED ]" : "DISCONNECTED");
     snprintf(readout, sizeof(readout), "P%+ld", (long)pitch);
     pitchLabel->setText(readout);
   }
@@ -770,6 +777,7 @@ const WidgetOption AttitudeWidget::options[] = {
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
     {"Roll source", WidgetOption::Source, MIXSRC_NONE},
     {"Pitch source", WidgetOption::Source, MIXSRC_NONE},
+    {"Telemetry source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 class LinkAnalyzerWidget : public DedsecWindowWidget
