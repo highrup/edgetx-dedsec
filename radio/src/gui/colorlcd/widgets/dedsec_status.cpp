@@ -262,6 +262,12 @@ class SystemStatusWidget : public DedsecWindowWidget
   static const WidgetOption options[];
 
  protected:
+  static constexpr uint8_t TRAIL_POINTS = 10;
+  static constexpr coord_t TRAIL_DOT_SIZE = 2;
+  static constexpr coord_t TRAIL_MIN_MOVE = 2;
+  static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
+  static constexpr tmr10ms_t TRAIL_LIFETIME = 90;
+
   void buildBody() override
   {
     const coord_t contentY = TITLE_HEIGHT + PAD_TINY;
@@ -1018,9 +1024,15 @@ class GimbalControlWidget : public DedsecWindowWidget
       if (boxes[i])
         lv_obj_set_style_border_color(boxes[i], accent, LV_PART_MAIN);
       if (markers[i]) etx_bg_color_from_flags(markers[i], accentColor);
+      for (uint8_t dot = 0; dot < TRAIL_POINTS; ++dot)
+        if (trailDots[i][dot])
+          etx_bg_color_from_flags(trailDots[i][dot], accentColor);
       for (uint8_t line = 0; line < 2; ++line)
         if (crossLines[i][line])
           etx_line_color_from_flags(crossLines[i][line], accentColor);
+      for (uint8_t tick = 0; tick < 4; ++tick)
+        if (edgeTickLines[i][tick])
+          etx_line_color_from_flags(edgeTickLines[i][tick], accentColor);
     }
   }
 
@@ -1102,15 +1114,52 @@ class GimbalControlWidget : public DedsecWindowWidget
     lv_obj_clear_flag(boxes[index], LV_OBJ_FLAG_CLICKABLE);
 
     const lv_coord_t center = gimbalSize / 2;
-    crossPoints[index][0][0] = {2, center};
-    crossPoints[index][0][1] = {(lv_coord_t)(gimbalSize - 3), center};
-    crossPoints[index][1][0] = {center, 2};
-    crossPoints[index][1][1] = {center, (lv_coord_t)(gimbalSize - 3)};
+    const lv_coord_t crossHalf = min((coord_t)8, (coord_t)(gimbalSize / 5));
+    crossPoints[index][0][0] = {(lv_coord_t)(center - crossHalf), center};
+    crossPoints[index][0][1] = {(lv_coord_t)(center + crossHalf), center};
+    crossPoints[index][1][0] = {center, (lv_coord_t)(center - crossHalf)};
+    crossPoints[index][1][1] = {center, (lv_coord_t)(center + crossHalf)};
     for (uint8_t line = 0; line < 2; ++line) {
       crossLines[index][line] = lv_line_create(boxes[index]);
       lv_obj_set_style_line_width(crossLines[index][line], 1, LV_PART_MAIN);
       lv_line_set_points(crossLines[index][line],
                          crossPoints[index][line], 2);
+    }
+
+    // Short edge ticks retain the existing guide thickness while leaving the
+    // square open and uncluttered around the compact center cross.
+    const lv_coord_t tickEnd = min((coord_t)7, (coord_t)(gimbalSize / 6));
+    edgeTickPoints[index][0][0] = {center, 1};
+    edgeTickPoints[index][0][1] = {center, tickEnd};
+    edgeTickPoints[index][1][0] = {center, (lv_coord_t)(gimbalSize - 2)};
+    edgeTickPoints[index][1][1] = {
+        center, (lv_coord_t)(gimbalSize - 1 - tickEnd)};
+    edgeTickPoints[index][2][0] = {1, center};
+    edgeTickPoints[index][2][1] = {tickEnd, center};
+    edgeTickPoints[index][3][0] = {
+        (lv_coord_t)(gimbalSize - 2), center};
+    edgeTickPoints[index][3][1] = {
+        (lv_coord_t)(gimbalSize - 1 - tickEnd), center};
+    for (uint8_t tick = 0; tick < 4; ++tick) {
+      edgeTickLines[index][tick] = lv_line_create(boxes[index]);
+      lv_obj_set_style_line_width(edgeTickLines[index][tick], 1,
+                                  LV_PART_MAIN);
+      lv_line_set_points(edgeTickLines[index][tick],
+                         edgeTickPoints[index][tick], 2);
+    }
+
+    // Recent marker samples render as discrete pixels rather than a line back
+    // to center. Older samples simply expire, producing a low-cost dithered
+    // motion trail without changing the live marker itself.
+    for (uint8_t dot = 0; dot < TRAIL_POINTS; ++dot) {
+      trailDots[index][dot] = lv_obj_create(boxes[index]);
+      lv_obj_set_size(trailDots[index][dot], TRAIL_DOT_SIZE,
+                      TRAIL_DOT_SIZE);
+      lv_obj_set_style_border_width(trailDots[index][dot], 0, LV_PART_MAIN);
+      lv_obj_set_style_bg_opa(trailDots[index][dot], LV_OPA_COVER,
+                              LV_PART_MAIN);
+      lv_obj_clear_flag(trailDots[index][dot], LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_flag(trailDots[index][dot], LV_OBJ_FLAG_HIDDEN);
     }
 
     markers[index] = lv_obj_create(boxes[index]);
@@ -1127,7 +1176,43 @@ class GimbalControlWidget : public DedsecWindowWidget
     const coord_t x = center + horizontal * range / RESX;
     const coord_t y = center - vertical * range / RESX;
     lv_obj_set_pos(markers[index], x, y);
+    updateTrail(index, x + MARKER_SIZE / 2, y + MARKER_SIZE / 2);
   }
+
+  void updateTrail(uint8_t index, coord_t x, coord_t y)
+  {
+    const tmr10ms_t now = get_tmr10ms();
+    const bool firstSample = trailSamples[index][0].time == 0;
+    const coord_t dx = abs(x - trailSamples[index][0].x);
+    const coord_t dy = abs(y - trailSamples[index][0].y);
+    if (firstSample ||
+        ((tmr10ms_t)(now - lastTrailSample[index]) >= TRAIL_SAMPLE_PERIOD &&
+         dx + dy >= TRAIL_MIN_MOVE)) {
+      for (int8_t dot = TRAIL_POINTS - 1; dot > 0; --dot)
+        trailSamples[index][dot] = trailSamples[index][dot - 1];
+      trailSamples[index][0] = {x, y, now};
+      lastTrailSample[index] = now;
+    }
+
+    for (uint8_t dot = 0; dot < TRAIL_POINTS; ++dot) {
+      const TrailSample& sample = trailSamples[index][dot];
+      if (sample.time == 0 ||
+          (tmr10ms_t)(now - sample.time) > TRAIL_LIFETIME) {
+        lv_obj_add_flag(trailDots[index][dot], LV_OBJ_FLAG_HIDDEN);
+        continue;
+      }
+      lv_obj_set_pos(trailDots[index][dot],
+                     sample.x - TRAIL_DOT_SIZE / 2,
+                     sample.y - TRAIL_DOT_SIZE / 2);
+      lv_obj_clear_flag(trailDots[index][dot], LV_OBJ_FLAG_HIDDEN);
+    }
+  }
+
+  struct TrailSample {
+    coord_t x = 0;
+    coord_t y = 0;
+    tmr10ms_t time = 0;
+  };
 
   coord_t gimbalSize = 0;
   StaticIcon* pilotBackground = nullptr;
@@ -1141,8 +1226,13 @@ class GimbalControlWidget : public DedsecWindowWidget
   StaticText* monitorLabel = nullptr;
   lv_obj_t* boxes[2] = {nullptr};
   lv_obj_t* crossLines[2][2] = {{nullptr}};
+  lv_obj_t* edgeTickLines[2][4] = {{nullptr}};
+  lv_obj_t* trailDots[2][TRAIL_POINTS] = {{nullptr}};
   lv_obj_t* markers[2] = {nullptr};
   lv_point_t crossPoints[2][2][2];
+  lv_point_t edgeTickPoints[2][4][2];
+  TrailSample trailSamples[2][TRAIL_POINTS];
+  tmr10ms_t lastTrailSample[2] = {0};
 
   static LAYOUT_VAL_SCALED(MARKER_SIZE, 5)
 };
