@@ -143,6 +143,8 @@ void closeUsbMenu()
 #endif
 
 #if defined(COLORLCD)
+#include "gui/colorlcd/dedsec_usb_splash_data.inc"
+
 class UsbSDConnected : public Window
 {
  public:
@@ -152,12 +154,100 @@ class UsbSDConnected : public Window
 
     pushLayer(false);
 
-    etx_solid_bg(lvobj, COLOR_THEME_PRIMARY1_INDEX);
-    new HeaderDateTime(this, LCD_W - TopBar::HDR_DATE_XO, PAD_MEDIUM);
-
-    auto icon = new StaticIcon(this, 0, 0, ICON_USB_PLUGGED, COLOR_THEME_PRIMARY2_INDEX);
-    lv_obj_center(icon->getLvObj());
+    etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
+    createAnimation();
   }
+
+  ~UsbSDConnected() override
+  {
+    canvas = nullptr;
+    free(packed);
+    free(alpha);
+  }
+
+  void checkEvents() override
+  {
+    Window::checkEvents();
+    if (!canvas) return;
+
+    const tmr10ms_t now = get_tmr10ms();
+    const uint16_t target =
+        ((now - startedAt) / (DEDSEC_USB_SPLASH_FRAME_MS / 10)) %
+        DEDSEC_USB_SPLASH_FRAME_COUNT;
+    if (target < frame) {
+      memset(packed, 0, DEDSEC_USB_SPLASH_PACKED_BYTES);
+      frame = 0;
+      renderFrame(0);
+    }
+    while (frame < target) renderFrame(++frame);
+  }
+
+ private:
+  static uint16_t readUint16(const uint8_t*& data)
+  {
+    const uint16_t value = data[0] | (data[1] << 8);
+    data += 2;
+    return value;
+  }
+
+  bool createAnimation()
+  {
+    packed = (uint8_t*)malloc(DEDSEC_USB_SPLASH_PACKED_BYTES);
+    alpha = (uint8_t*)malloc(DEDSEC_USB_SPLASH_WIDTH *
+                             DEDSEC_USB_SPLASH_HEIGHT);
+    if (!packed || !alpha) {
+      free(packed);
+      free(alpha);
+      packed = nullptr;
+      alpha = nullptr;
+      auto icon = new StaticIcon(this, 0, 0, ICON_USB_PLUGGED,
+                                 COLOR_THEME_PRIMARY2_INDEX);
+      lv_obj_center(icon->getLvObj());
+      return false;
+    }
+
+    memset(packed, 0, DEDSEC_USB_SPLASH_PACKED_BYTES);
+    memset(alpha, 0,
+           DEDSEC_USB_SPLASH_WIDTH * DEDSEC_USB_SPLASH_HEIGHT);
+    canvas = lv_canvas_create(lvobj);
+    lv_canvas_set_buffer(canvas, alpha, DEDSEC_USB_SPLASH_WIDTH,
+                         DEDSEC_USB_SPLASH_HEIGHT, LV_IMG_CF_ALPHA_8BIT);
+    etx_img_color(canvas, COLOR_WHITE_INDEX);
+    lv_obj_set_pos(canvas, 0, 0);
+    frame = 0;
+    startedAt = get_tmr10ms();
+    renderFrame(0);
+    return true;
+  }
+
+  void renderFrame(uint16_t nextFrame)
+  {
+    const uint8_t* data =
+        dedsecUsbSplashFrameData + dedsecUsbSplashFrameOffsets[nextFrame];
+    uint32_t position = 0;
+    while (true) {
+      const uint16_t skip = readUint16(data);
+      if (skip == 0xffff) break;
+      const uint16_t count = readUint16(data);
+      position += skip;
+      memcpy(packed + position, data, count);
+      data += count;
+      position += count;
+    }
+
+    const uint32_t pixels =
+        DEDSEC_USB_SPLASH_WIDTH * DEDSEC_USB_SPLASH_HEIGHT;
+    for (uint32_t pixel = 0; pixel < pixels; ++pixel)
+      alpha[pixel] =
+          (packed[pixel >> 3] & (0x80 >> (pixel & 7))) ? 0xff : 0x00;
+    lv_obj_invalidate(canvas);
+  }
+
+  lv_obj_t* canvas = nullptr;
+  uint8_t* packed = nullptr;
+  uint8_t* alpha = nullptr;
+  uint16_t frame = 0;
+  tmr10ms_t startedAt = 0;
 };
 
 static UsbSDConnected* usbConnectedWindow = nullptr;

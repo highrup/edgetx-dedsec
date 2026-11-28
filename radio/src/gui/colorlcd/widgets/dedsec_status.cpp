@@ -262,12 +262,6 @@ class SystemStatusWidget : public DedsecWindowWidget
   static const WidgetOption options[];
 
  protected:
-  static constexpr uint8_t TRAIL_POINTS = 10;
-  static constexpr coord_t TRAIL_DOT_SIZE = 2;
-  static constexpr coord_t TRAIL_MIN_MOVE = 2;
-  static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
-  static constexpr tmr10ms_t TRAIL_LIFETIME = 90;
-
   void buildBody() override
   {
     const coord_t contentY = TITLE_HEIGHT + PAD_TINY;
@@ -1037,6 +1031,12 @@ class GimbalControlWidget : public DedsecWindowWidget
   }
 
  protected:
+  static constexpr uint8_t TRAIL_POINTS = 10;
+  static constexpr coord_t TRAIL_DOT_SIZE = 2;
+  static constexpr coord_t TRAIL_MIN_MOVE = 2;
+  static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
+  static constexpr tmr10ms_t TRAIL_LIFETIME = 90;
+
   void buildBody() override
   {
     // The supplied artwork is sized to the full inner widget area.  Keep it
