@@ -665,9 +665,15 @@ class AttitudeWidget : public DedsecWindowWidget
   {
     DedsecWindowWidget::update();
     if (!loaded || deleted()) return;
-    if (horizon) etx_line_color_from_flags(horizon, accentColor);
+    // Keep the moving elevation ladder subdued like the disconnected visual;
+    // the fixed aircraft reticle remains bright and independently readable.
+    if (horizon)
+      etx_line_color_from_flags(horizon,
+                                COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     for (uint8_t i = 0; i < 4; ++i)
-      if (ladder[i]) etx_line_color_from_flags(ladder[i], accentColor);
+      if (ladder[i])
+        etx_line_color_from_flags(ladder[i],
+                                  COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     for (uint8_t i = 0; i < 3; ++i)
       if (reticle[i]) etx_line_color_from_flags(reticle[i], textColor);
     if (statusLabel)
