@@ -1035,7 +1035,7 @@ class GimbalControlWidget : public DedsecWindowWidget
   static constexpr coord_t TRAIL_DOT_SIZE = 2;
   static constexpr coord_t TRAIL_MIN_MOVE = 2;
   static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
-  static constexpr tmr10ms_t TRAIL_LIFETIME = 90;
+  static constexpr tmr10ms_t TRAIL_LIFETIME = 60;
 
   void buildBody() override
   {
@@ -1114,7 +1114,9 @@ class GimbalControlWidget : public DedsecWindowWidget
     lv_obj_clear_flag(boxes[index], LV_OBJ_FLAG_CLICKABLE);
 
     const lv_coord_t center = gimbalSize / 2;
-    const lv_coord_t crossHalf = min((coord_t)8, (coord_t)(gimbalSize / 5));
+    const lv_coord_t guideLength =
+        min((coord_t)6, (coord_t)(gimbalSize / 6));
+    const lv_coord_t crossHalf = guideLength;
     crossPoints[index][0][0] = {(lv_coord_t)(center - crossHalf), center};
     crossPoints[index][0][1] = {(lv_coord_t)(center + crossHalf), center};
     crossPoints[index][1][0] = {center, (lv_coord_t)(center - crossHalf)};
@@ -1128,7 +1130,7 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     // Short edge ticks retain the existing guide thickness while leaving the
     // square open and uncluttered around the compact center cross.
-    const lv_coord_t tickEnd = min((coord_t)7, (coord_t)(gimbalSize / 6));
+    const lv_coord_t tickEnd = 1 + guideLength;
     edgeTickPoints[index][0][0] = {center, 1};
     edgeTickPoints[index][0][1] = {center, tickEnd};
     edgeTickPoints[index][1][0] = {center, (lv_coord_t)(gimbalSize - 2)};
