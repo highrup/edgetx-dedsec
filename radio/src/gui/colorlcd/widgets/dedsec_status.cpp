@@ -699,7 +699,7 @@ class AttitudeWidget : public DedsecWindowWidget
   void buildBody() override
   {
     horizon = lv_line_create(lvobj);
-    lv_obj_set_style_line_width(horizon, 2, LV_PART_MAIN);
+    lv_obj_set_style_line_width(horizon, 1, LV_PART_MAIN);
     for (uint8_t i = 0; i < 4; ++i) {
       ladder[i] = lv_line_create(lvobj);
       lv_obj_set_style_line_width(ladder[i], 1, LV_PART_MAIN);
