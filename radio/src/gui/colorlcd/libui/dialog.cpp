@@ -196,6 +196,14 @@ LabelDialog::LabelDialog(const char *label, int length, const char* title,
   etx_solid_bg(hdr->getLvObj(), COLOR_BLACK_INDEX);
   hdr->padAll(PAD_MEDIUM);
 
+  // Visual close mark shared by every text-input popup.  Cancellation remains
+  // handled by the existing CANCEL button / RTN key; this keeps the title-bar
+  // mark consistent with the rest of the DedSec windows without adding another
+  // focusable control.
+  auto closeMark = new StaticText(hdr, {0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0},
+                                  "X", COLOR_WHITE_INDEX, CENTERED);
+  lv_obj_align(closeMark->getLvObj(), LV_ALIGN_RIGHT_MID, -PAD_MEDIUM, 0);
+
   auto box = new Window(form, rect_t{});
   box->padAll(PAD_MEDIUM);
   box->setFlexLayout(LV_FLEX_FLOW_ROW, 40, LV_PCT(100), LV_SIZE_CONTENT);
