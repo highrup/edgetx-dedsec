@@ -177,7 +177,8 @@ void ConfirmDialog::onCancel()
 LabelDialog::LabelDialog(const char *label, int length, const char* title,
             std::function<void(std::string)> _saveHandler,
             const char* excludedChars,
-            std::function<void(void)> _cancelHandler) :
+            std::function<void(void)> _cancelHandler,
+            bool luaPopupStyle) :
     ModalWindow(false), saveHandler(std::move(_saveHandler)),
     cancelHandler(std::move(_cancelHandler))
 {
@@ -192,8 +193,10 @@ LabelDialog::LabelDialog(const char *label, int length, const char* title,
   lv_obj_center(form->getLvObj());
 
   auto hdr = new StaticText(form, {0, 0, LV_PCT(100), 0}, title,
-                            COLOR_THEME_PRIMARY2_INDEX);
-  etx_solid_bg(hdr->getLvObj(), COLOR_THEME_SECONDARY1_INDEX);
+                            luaPopupStyle ? COLOR_WHITE_INDEX
+                                          : COLOR_THEME_PRIMARY2_INDEX);
+  etx_solid_bg(hdr->getLvObj(), luaPopupStyle ? COLOR_BLACK_INDEX
+                                               : COLOR_THEME_SECONDARY1_INDEX);
   hdr->padAll(PAD_MEDIUM);
 
   auto box = new Window(form, rect_t{});

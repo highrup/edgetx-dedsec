@@ -136,7 +136,8 @@ class LabelDialog : public ModalWindow
   LabelDialog(const char *label, int length, const char* title,
               std::function<void(std::string)> _saveHandler = nullptr,
               const char* excludedChars = nullptr,
-              std::function<void(void)> _cancelHandler = nullptr);
+              std::function<void(void)> _cancelHandler = nullptr,
+              bool luaPopupStyle = false);
 
   static constexpr int MAX_LABEL_LENGTH = 255;
 
