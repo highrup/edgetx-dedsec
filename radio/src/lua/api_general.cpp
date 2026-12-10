@@ -98,8 +98,7 @@ static int luaPopupTextInput(lua_State* L)
         []() {
           luaTextInputCancelled = true;
           luaTextInputActive = false;
-        },
-        true);
+        });
   }
 
   lua_pushnil(L);
