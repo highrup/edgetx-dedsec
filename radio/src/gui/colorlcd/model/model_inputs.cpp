@@ -180,9 +180,23 @@ class InputGroup : public InputMixGroupBase
   {
     adjustHeight();
 
-    lv_obj_set_pos(label, PAD_TINY, PAD_SMALL + PAD_TINY);
+    lv_obj_set_x(label, PAD_TINY);
 
     refresh();
+  }
+
+  void adjustHeight() override
+  {
+    _adjustHeight(0);
+    if (!lines.empty()) {
+      auto firstLine = lines.front()->getLvObj();
+      lv_obj_update_layout(lvobj);
+      lv_obj_set_y(label,
+                   lv_obj_get_y(firstLine) +
+                       (lv_obj_get_height(firstLine) -
+                        lv_obj_get_height(label)) /
+                           2);
+    }
   }
 };
 

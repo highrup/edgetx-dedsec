@@ -118,6 +118,8 @@ void FunctionLineButton::delayedInit()
 
   lv_obj_update_layout(lvobj);
   lv_obj_align_to(sfEnable, sfRepeat, LV_ALIGN_OUT_RIGHT_MID, PAD_TINY, 0);
+  lv_obj_set_y(sfEnable,
+               lv_obj_get_y(sfEnable) - getFont(FONT(STD))->base_line / 2);
 
   lv_obj_enable_style_refresh(true);
   lv_obj_refresh_style(lvobj, LV_PART_ANY, LV_STYLE_PROP_ANY);

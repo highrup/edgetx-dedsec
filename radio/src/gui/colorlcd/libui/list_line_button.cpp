@@ -97,7 +97,7 @@ void InputMixButtonBase::setWeight(gvar_t value, gvar_t min, gvar_t max)
 {
   if (!weight) {
     weight = etx_label_create(lvobj);
-    lv_obj_set_pos(weight, WGT_X, WGT_Y + PAD_TINY);
+    lv_obj_set_pos(weight, WGT_X, TEXT_Y);
     lv_obj_set_size(weight, WGT_W, WGT_H);
     etx_font(weight, FONT_XS_INDEX, LV_STATE_USER_1);
   }
@@ -116,7 +116,7 @@ void InputMixButtonBase::setSource(mixsrc_t idx)
 {
   if (!source) {
     source = etx_label_create(lvobj);
-    lv_obj_set_pos(source, SRC_X, SRC_Y + PAD_TINY);
+    lv_obj_set_pos(source, SRC_X, TEXT_Y);
     lv_obj_set_size(source, SRC_W, SRC_H);
     etx_font(source, FONT_XS_INDEX, LV_STATE_USER_1);
   }
@@ -134,7 +134,7 @@ void InputMixButtonBase::setOpts(const char* s)
 {
   if (!opts) {
     opts = etx_label_create(lvobj);
-    lv_obj_set_pos(opts, OPT_X, OPT_Y + PAD_TINY);
+    lv_obj_set_pos(opts, OPT_X, TEXT_Y);
     lv_obj_set_size(opts, OPT_W, OPT_H);
     etx_font(opts, FONT_XS_INDEX, LV_STATE_USER_1);
   }
