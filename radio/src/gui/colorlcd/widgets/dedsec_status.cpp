@@ -1292,7 +1292,7 @@ class GimbalControlWidgetFactory : public DedsecWidgetFactory<GimbalControlWidge
   {
   }
 
-  void checkOptions(int screenNum, int zoneNum) const override
+  const void checkOptions(int screenNum, int zoneNum) const override
   {
     auto widgetData = g_model.getWidgetData(screenNum, zoneNum);
     // Migrate the original layout, where the six sources occupied indexes
