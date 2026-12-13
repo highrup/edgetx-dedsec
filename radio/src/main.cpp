@@ -72,6 +72,9 @@ static bool triggeredScreensaverSuppressed = false;
 class TriggeredScreensaver : public Window
 {
  public:
+  static constexpr uint8_t FRAME_COUNT = 19;
+  static constexpr tmr10ms_t FRAME_TIME = 20;
+
   TriggeredScreensaver() :
       Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H})
   {
@@ -79,28 +82,19 @@ class TriggeredScreensaver : public Window
     pushLayer(false);
     etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
 
-    frames[0] = new StaticImage(
-        this, {0, 0, LCD_W, LCD_H},
-        "/IMAGES/dedsec/screensaver/1.png", true);
-    frames[1] = new StaticImage(
-        this, {0, 0, LCD_W, LCD_H},
-        "/IMAGES/dedsec/screensaver/2.png", true);
-    lv_obj_add_flag(frames[1]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
+    frameImage = new StaticImage(this, {0, 0, LCD_W, LCD_H}, nullptr, true);
+    showFrame(0);
     startedAt = get_tmr10ms();
   }
 
   void checkEvents() override
   {
     Window::checkEvents();
-    const uint8_t nextFrame = ((get_tmr10ms() - startedAt) / 50) % 2;
+    const uint8_t nextFrame =
+        ((get_tmr10ms() - startedAt) / FRAME_TIME) % FRAME_COUNT;
     if (nextFrame == frame) return;
     frame = nextFrame;
-    for (uint8_t i = 0; i < 2; ++i) {
-      if (i == frame)
-        lv_obj_clear_flag(frames[i]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
-      else
-        lv_obj_add_flag(frames[i]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
-    }
+    showFrame(frame);
   }
 
   void onCancel() override
@@ -110,7 +104,15 @@ class TriggeredScreensaver : public Window
   }
 
  private:
-  StaticImage* frames[2] = {nullptr, nullptr};
+  void showFrame(uint8_t index)
+  {
+    char path[48];
+    snprintf(path, sizeof(path), "/IMAGES/dedsec/screensaver/%u.png",
+             index + 1);
+    frameImage->setSource(path);
+  }
+
+  StaticImage* frameImage = nullptr;
   tmr10ms_t startedAt = 0;
   uint8_t frame = 0;
 };
