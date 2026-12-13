@@ -27,6 +27,7 @@
 
 #include "edgetx.h"
 #include "lua/lua_states.h"
+#include "tasks/mixer_task.h"
 
 #if defined(COLORLCD)
 #include "view_main.h"
