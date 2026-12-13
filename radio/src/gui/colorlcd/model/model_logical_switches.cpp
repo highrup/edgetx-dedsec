@@ -500,7 +500,7 @@ class LogicalSwitchButton : public ListLineButton
   static LAYOUT_SIZE_SCALED(DUR_W, 40, 54)
   static constexpr coord_t DEL_W = DUR_W;
   static constexpr coord_t AND_X = ListLineButton::GRP_W - PAD_BORDER * 2 - AND_W - DUR_W - DEL_W - PAD_TINY * 3;
-  static LAYOUT_SIZE_SCALED(AND_Y, 4, 20)
+  static constexpr coord_t AND_Y = NM_Y;
   static constexpr coord_t V2_W = AND_X - V2_X - PAD_TINY;
   static constexpr coord_t DUR_X = ListLineButton::GRP_W - PAD_BORDER * 2 - DUR_W - DEL_W - PAD_TINY * 2;
   static constexpr coord_t DUR_Y = AND_Y;

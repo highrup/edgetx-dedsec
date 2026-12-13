@@ -113,8 +113,7 @@ class MixGroup : public InputMixGroupBase
   {
     adjustHeight();
 
-    lv_obj_set_pos(label, PAD_TINY,
-                   InputMixButtonBase::WGT_Y + PAD_TINY);
+    lv_obj_set_x(label, PAD_TINY);
 
     lv_obj_t* chText = nullptr;
     if (idx >= MIXSRC_FIRST_CH && idx <= MIXSRC_LAST_CH &&
@@ -149,6 +148,15 @@ class MixGroup : public InputMixGroupBase
   void adjustHeight() override
   {
     _adjustHeight(monitorVisible ? CHNUM_Y : 0);
+    if (!monitorVisible && !lines.empty()) {
+      auto firstLine = lines.front()->getLvObj();
+      lv_obj_update_layout(lvobj);
+      lv_obj_set_y(label,
+                   lv_obj_get_y(firstLine) +
+                       (lv_obj_get_height(firstLine) -
+                        lv_obj_get_height(label)) /
+                           2);
+    }
   }
 
   static LAYOUT_VAL_SCALED(CHNUM_Y, 17)
