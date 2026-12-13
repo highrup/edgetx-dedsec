@@ -201,6 +201,14 @@ class GVarButton : public ListLineButton
         }
       }
     }
+
+    lv_obj_update_layout(field);
+    const coord_t colX =
+        (flightMode % GVAR_COLS) * GVAR_VAL_W + GVAR_NAME_SIZE +
+        PAD_TINY * 2;
+    const coord_t rowY = (flightMode / GVAR_COLS) * GVAR_VAL_H;
+    lv_obj_set_pos(field, colX + (GVAR_VAL_W - lv_obj_get_width(field)) / 2,
+                   rowY + (GVAR_VAL_H - lv_obj_get_height(field)) / 2);
   }
 
   bool isActive() const override { return false; }
@@ -230,6 +238,9 @@ const lv_obj_class_t GVarButton::gv_label_class = {
 static void gv_value_constructor(const lv_obj_class_t* class_p, lv_obj_t* obj)
 {
   etx_obj_add_style(obj, styles->text_align_center, LV_PART_MAIN);
+  lv_obj_set_style_pad_hor(obj, PAD_TINY, LV_PART_MAIN);
+  lv_obj_set_style_pad_top(obj, PAD_BORDER, LV_PART_MAIN);
+  lv_obj_set_style_pad_bottom(obj, PAD_BORDER, LV_PART_MAIN);
   etx_font(obj, FONT_XS_INDEX, LV_PART_MAIN | ETX_STATE_VALUE_SMALL_FONT);
   etx_solid_bg(obj, COLOR_THEME_PRIMARY2_INDEX, LV_STATE_CHECKED);
   etx_txt_color(obj, COLOR_THEME_PRIMARY1_INDEX, LV_STATE_CHECKED);
@@ -241,8 +252,8 @@ const lv_obj_class_t GVarButton::gv_value_class = {
     .destructor_cb = nullptr,
     .user_data = nullptr,
     .event_cb = nullptr,
-    .width_def = GVarButton::GVAR_VAL_W,
-    .height_def = EdgeTxStyles::STD_FONT_HEIGHT - 2,
+    .width_def = LV_SIZE_CONTENT,
+    .height_def = LV_SIZE_CONTENT,
     .editable = LV_OBJ_CLASS_EDITABLE_INHERIT,
     .group_def = LV_OBJ_CLASS_GROUP_DEF_INHERIT,
     .instance_size = sizeof(lv_label_t),
@@ -261,6 +272,9 @@ class GVarHeader : public Window
   }
 
   static LAYOUT_SIZE(HDR_H, EdgeTxStyles::STD_FONT_HEIGHT + PAD_TINY, EdgeTxStyles::STD_FONT_HEIGHT * 2)
+  static constexpr coord_t HEADER_ROWS =
+      (MAX_FLIGHT_MODES + GVarButton::GVAR_COLS - 1) / GVarButton::GVAR_COLS;
+  static constexpr coord_t HEADER_ROW_H = HDR_H / HEADER_ROWS;
 
  protected:
   uint8_t currentFlightMode = 0;  // used for checking updates
@@ -293,8 +307,19 @@ class GVarHeader : public Window
 
       labelTexts[flightMode] = etx_create(&GVarButton::gv_value_class, lvobj);
       lv_label_set_text(labelTexts[flightMode], label);
-      lv_obj_set_pos(labelTexts[flightMode], (flightMode % GVarButton::GVAR_COLS) * GVarButton::GVAR_VAL_W + GVarButton::GVAR_NAME_SIZE + PAD_SMALL + PAD_BORDER + PAD_TINY * 2,
-                      (flightMode / GVarButton::GVAR_COLS) * EdgeTxStyles::STD_FONT_HEIGHT + 2);
+      lv_obj_update_layout(labelTexts[flightMode]);
+      const coord_t colX =
+          (flightMode % GVarButton::GVAR_COLS) * GVarButton::GVAR_VAL_W +
+          GVarButton::GVAR_NAME_SIZE + PAD_SMALL + PAD_BORDER + PAD_TINY * 2;
+      const coord_t rowY =
+          (flightMode / GVarButton::GVAR_COLS) * HEADER_ROW_H;
+      lv_obj_set_pos(
+          labelTexts[flightMode],
+          colX + (GVarButton::GVAR_VAL_W -
+                  lv_obj_get_width(labelTexts[flightMode])) /
+                     2,
+          rowY + (HEADER_ROW_H - lv_obj_get_height(labelTexts[flightMode])) /
+                     2);
 
       if (flightMode == currentFlightMode) {
         lv_obj_add_state(labelTexts[flightMode], LV_STATE_CHECKED);
