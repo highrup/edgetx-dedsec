@@ -76,8 +76,6 @@ class InputMixButtonBase : public ListLineButton
   static constexpr coord_t WGT_Y = PAD_TINY;
   static LAYOUT_VAL_SCALED(WGT_W, 50)
   static LAYOUT_VAL_SCALED(WGT_H, 21)
-  static constexpr coord_t TEXT_Y =
-      (ListLineButton::BTN_H - WGT_H) / 2;
   static constexpr coord_t SRC_X = WGT_X + WGT_W + PAD_TINY;
   static constexpr coord_t SRC_Y = WGT_Y;
 #if WIDE_LAYOUT
