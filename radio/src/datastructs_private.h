@@ -1188,6 +1188,7 @@ PACK(struct RadioData {
 #endif
 
   NOBACKUP(int16_t backlightSrc:10 CUST(r_mixSrcRawEx,w_mixSrcRawEx));
+  NOBACKUP(int16_t screensaverSrc:10 CUST(r_mixSrcRawEx,w_mixSrcRawEx));
 
   NOBACKUP(int16_t radioGFDisabled:1);
   NOBACKUP(int16_t radioTrainerDisabled:1);

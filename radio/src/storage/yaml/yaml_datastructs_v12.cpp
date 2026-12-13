@@ -466,6 +466,7 @@ static const struct YamlNode struct_RadioData[] = {
   YAML_PADDING( 3 ),
   YAML_STRING("selectedTheme", 26),
   YAML_SIGNED_CUST( "backlightSrc", 10, r_mixSrcRawEx, w_mixSrcRawEx ),
+  YAML_SIGNED_CUST( "screensaverSrc", 10, r_mixSrcRawEx, w_mixSrcRawEx ),
   YAML_SIGNED( "radioGFDisabled", 1 ),
   YAML_SIGNED( "radioTrainerDisabled", 1 ),
   YAML_SIGNED( "modelHeliDisabled", 1 ),

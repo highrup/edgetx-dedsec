@@ -35,6 +35,7 @@
 #include "etx_lv_theme.h"
 #include "menu.h"
 #include "mainwindow.h"
+#include "static.h"
 #endif
 
 #if defined(CLI)
@@ -63,6 +64,73 @@ static bool _usbDisabled = false;
 
 #if defined(COLORLCD)
 static Menu* _usbMenu = nullptr;
+
+static Window* triggeredScreensaver = nullptr;
+static bool triggeredScreensaverSuppressed = false;
+
+class TriggeredScreensaver : public Window
+{
+ public:
+  TriggeredScreensaver() :
+      Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H})
+  {
+    setWindowFlag(OPAQUE);
+    pushLayer(false);
+    etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
+
+    frames[0] = new StaticImage(
+        this, {0, 0, LCD_W, LCD_H},
+        "/IMAGES/dedsec/screensaver/1.png", true);
+    frames[1] = new StaticImage(
+        this, {0, 0, LCD_W, LCD_H},
+        "/IMAGES/dedsec/screensaver/2.png", true);
+    lv_obj_add_flag(frames[1]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
+    startedAt = get_tmr10ms();
+  }
+
+  void checkEvents() override
+  {
+    Window::checkEvents();
+    const uint8_t nextFrame = ((get_tmr10ms() - startedAt) / 50) % 2;
+    if (nextFrame == frame) return;
+    frame = nextFrame;
+    for (uint8_t i = 0; i < 2; ++i) {
+      if (i == frame)
+        lv_obj_clear_flag(frames[i]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
+      else
+        lv_obj_add_flag(frames[i]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
+    }
+  }
+
+  void onCancel() override
+  {
+    triggeredScreensaverSuppressed = true;
+    closeWindow();
+  }
+
+ private:
+  StaticImage* frames[2] = {nullptr, nullptr};
+  tmr10ms_t startedAt = 0;
+  uint8_t frame = 0;
+};
+
+static void checkTriggeredScreensaver()
+{
+  const bool active =
+      g_eeGeneral.screensaverSrc != MIXSRC_NONE && mixerTaskRunning() &&
+      getValue(g_eeGeneral.screensaverSrc) > 0;
+
+  if (!active) {
+    triggeredScreensaverSuppressed = false;
+    if (triggeredScreensaver) triggeredScreensaver->closeWindow();
+    return;
+  }
+
+  if (!triggeredScreensaver && !triggeredScreensaverSuppressed) {
+    triggeredScreensaver = new TriggeredScreensaver();
+    triggeredScreensaver->onClosing([]() { triggeredScreensaver = nullptr; });
+  }
+}
 
 void closeUsbMenu()
 {
@@ -679,6 +747,7 @@ void perMain()
   checkKeysLock();
 
 #if defined(COLORLCD)
+  checkTriggeredScreensaver();
   MainWindow::instance()->run();
 #endif
 

@@ -574,6 +574,16 @@ const static SetupLineDef backlightSetupLines[] = {
     }
   },
   {
+    // Optional full-screen SD-card screensaver source
+    STR_DEF("Screensaver trigger"),
+    [](Window* parent, coord_t x, coord_t y) {
+      auto choice = new SourceChoice(
+          parent, {x, y, 0, 0}, MIXSRC_NONE, MIXSRC_LAST_SWITCH,
+          GET_SET_DEFAULT(g_eeGeneral.screensaverSrc), true);
+      choice->setAvailableHandler(isSourceAvailableForBacklightOrVolume);
+    }
+  },
+  {
     // Flash beep
     STR_DEF(STR_ALARM),
     [](Window* parent, coord_t x, coord_t y) {

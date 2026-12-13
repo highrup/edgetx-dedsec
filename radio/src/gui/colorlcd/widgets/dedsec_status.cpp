@@ -929,7 +929,7 @@ class GimbalControlWidget : public DedsecWindowWidget
     if (monitorBadge && monitorLabel) {
       auto widgetData = getPersistentData();
       const bool digital =
-          widgetData->options[10].value.unsignedValue == 2;
+          widgetData->options[4].value.unsignedValue == 2;
       const coord_t monitorWidth = digital ? 84 : 78;
       monitorLabel->setText(digital ? "fpv > digital" : "fpv > analog");
       lv_obj_set_x(monitorBadge->getLvObj(),
@@ -950,11 +950,11 @@ class GimbalControlWidget : public DedsecWindowWidget
     auto widgetData = getPersistentData();
     static const char* modeNames[] = {
         "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]",
-        "[ PIT MODE ]", "[ ANGLE ]", "[ PREARM ]"};
+        "[ PIT MODE ]", "[ ANGLE ]", "[ PREARM ]", "[ VISIBLE ]"};
     const char* activeMode = nullptr;
-    for (uint8_t i = 0; i < 6; ++i) {
+    for (uint8_t i = 0; i < 7; ++i) {
       const mixsrc_t source =
-          widgetData->options[4 + i].value.unsignedValue;
+          widgetData->options[5 + i].value.unsignedValue;
       if (source != MIXSRC_NONE && getValue(source) > 0) {
         activeMode = modeNames[i];
         break;
@@ -962,6 +962,14 @@ class GimbalControlWidget : public DedsecWindowWidget
     }
     if (modeBadge && modeLabel) {
       if (activeMode) {
+        const coord_t horizontalPad = 8;
+        coord_t badgeWidth =
+            getTextWidth(activeMode, 0, FONT(XS)) + horizontalPad;
+        const coord_t maximumWidth = width() - PAD_SMALL * 4;
+        if (badgeWidth > maximumWidth) badgeWidth = maximumWidth;
+        lv_obj_set_x(modeBadge->getLvObj(), (width() - badgeWidth) / 2);
+        lv_obj_set_width(modeBadge->getLvObj(), badgeWidth);
+        lv_obj_set_width(modeLabel->getLvObj(), badgeWidth);
         modeLabel->setText(activeMode);
         lv_obj_clear_flag(modeBadge->getLvObj(), LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(modeLabel->getLvObj(), LV_OBJ_FLAG_HIDDEN);
@@ -1247,14 +1255,15 @@ const WidgetOption GimbalControlWidget::options[] = {
     {STR_FILL_BACKGROUND, WidgetOption::Bool, true},
     {STR_COLOR, WidgetOption::Color,
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
+    {"FPV mode", WidgetOption::Choice, {1}, {}, {}, nullptr, "",
+     {"Analog", "Digital"}},
     {"Turtle source", WidgetOption::Source, MIXSRC_NONE},
     {"Rescue source", WidgetOption::Source, MIXSRC_NONE},
     {"Beeper source", WidgetOption::Source, MIXSRC_NONE},
     {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"Prearm source", WidgetOption::Source, MIXSRC_NONE},
-    {"FPV mode", WidgetOption::Choice, {1}, {}, {}, nullptr, "",
-     {"Analog", "Digital"}},
+    {"LED source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 template <class T>
@@ -1274,6 +1283,39 @@ class DedsecWidgetFactory : public WidgetFactory
   }
 };
 
+class GimbalControlWidgetFactory : public DedsecWidgetFactory<GimbalControlWidget>
+{
+ public:
+  GimbalControlWidgetFactory(const char* name, const WidgetOption* options,
+                             const char* displayName) :
+      DedsecWidgetFactory<GimbalControlWidget>(name, options, displayName)
+  {
+  }
+
+  void checkOptions(int screenNum, int zoneNum) const override
+  {
+    auto widgetData = g_model.getWidgetData(screenNum, zoneNum);
+    // Migrate the original layout, where the six sources occupied indexes
+    // 4..9 and FPV mode was index 10.  FPV mode now precedes one contiguous
+    // source group, with the new LED source appended to that group.
+    if (widgetData->options.size() == 11 &&
+        widgetData->options[4].type == WOV_Source &&
+        widgetData->options[10].type == WOV_Unsigned) {
+      const auto oldOptions = widgetData->options;
+      widgetData->options.clear();
+      for (uint8_t i = 0; i < 4; ++i)
+        widgetData->options.push_back(oldOptions[i]);
+      widgetData->options.push_back(oldOptions[10]);
+      for (uint8_t i = 4; i < 10; ++i)
+        widgetData->options.push_back(oldOptions[i]);
+      WidgetOptionValueTyped ledOption;
+      ledOption.type = WOV_Source;
+      ledOption.value.unsignedValue = MIXSRC_NONE;
+      widgetData->options.push_back(ledOption);
+    }
+  }
+};
+
 DedsecWidgetFactory<SystemStatusWidget> systemStatusWidget(
     "SysStatus", SystemStatusWidget::options, "System Status");
 DedsecWidgetFactory<FlightLogWidget> flightLogWidget(
@@ -1286,5 +1328,5 @@ DedsecWidgetFactory<AttitudeWidget> attitudeWidget(
     "Attitude", AttitudeWidget::options, "Attitude");
 DedsecWidgetFactory<LinkAnalyzerWidget> linkAnalyzerWidget(
     "LinkAnal", LinkAnalyzerWidget::options, "Link Analyzer");
-DedsecWidgetFactory<GimbalControlWidget> gimbalControlWidget(
+GimbalControlWidgetFactory gimbalControlWidget(
     "GimbalCtl", GimbalControlWidget::options, "Gimbal Control");
