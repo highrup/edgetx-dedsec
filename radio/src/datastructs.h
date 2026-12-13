@@ -92,7 +92,7 @@ static inline void check_struct()
 #elif defined(RADIO_ST16) || defined(PCBPA01) || defined(RADIO_TX15) || defined(RADIO_GX15) || defined(RADIO_T15PRO) || defined(RADIO_T15H7) || defined(RADIO_TX16SMK3) || defined(RADIO_T22) || defined(RADIO_V15)
   CHKSIZE(RadioData, 1183 + STATUS_LED_SIZE);
 #elif defined(RADIO_V12)
-  CHKSIZE(RadioData, 1180 + STATUS_LED_SIZE);
+  CHKSIZE(RadioData, 1182 + STATUS_LED_SIZE);
 #elif defined(RADIO_H17)
   CHKSIZE(RadioData, 1060 + STATUS_LED_SIZE);
 #elif defined(COLORLCD)
