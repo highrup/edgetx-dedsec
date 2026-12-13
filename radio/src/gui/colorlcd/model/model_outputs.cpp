@@ -260,8 +260,17 @@ void ModelOutputsPage::build(Window* window)
     return 0;
   });
 
-  new StaticText(window, {EXLIM_X, EXLIM_Y, EXLIM_W, EdgeTxStyles::STD_FONT_HEIGHT}, STR_ELIMITS, COLOR_WHITE_INDEX, RIGHT);
-  new ToggleSwitch(window, {EXLIMCB_X, EXLIMCB_Y, EXLIMCB_W, EXLIMCB_H}, GET_SET_DEFAULT(g_model.extendedLimits));
+  auto extendedLimitsToggle =
+      new ToggleSwitch(window,
+                       {EXLIMCB_X, EXLIMCB_Y, EXLIMCB_W, EXLIMCB_H},
+                       GET_SET_DEFAULT(g_model.extendedLimits));
+  auto extendedLimitsLabel =
+      new StaticText(window, {EXLIM_X, 0, EXLIM_W, 0}, STR_ELIMITS,
+                     COLOR_WHITE_INDEX, RIGHT);
+  lv_obj_update_layout(window->getLvObj());
+  lv_obj_align_to(extendedLimitsLabel->getLvObj(),
+                  extendedLimitsToggle->getLvObj(), LV_ALIGN_OUT_LEFT_MID,
+                  -PAD_MEDIUM, 0);
 
   for (uint8_t ch = 0; ch < MAX_OUTPUT_CHANNELS; ch++) {
     // Channel settings

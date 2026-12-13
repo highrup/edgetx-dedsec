@@ -492,7 +492,7 @@ class LogicalSwitchButton : public ListLineButton
   static constexpr coord_t FN_Y = NM_Y;
   static LAYOUT_SIZE_SCALED(FN_W, 50, 58)
   static constexpr coord_t V1_X = FN_X + FN_W + PAD_TINY;
-  static constexpr coord_t V1_Y = NM_Y;
+  static LAYOUT_SIZE(V1_Y, NM_Y, 0)
   static LAYOUT_VAL_SCALED(V1_W, 88)
   static constexpr coord_t V2_X = V1_X + V1_W + PAD_TINY;
   static constexpr coord_t V2_Y = V1_Y;

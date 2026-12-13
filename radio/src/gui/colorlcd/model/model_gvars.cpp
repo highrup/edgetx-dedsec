@@ -252,7 +252,7 @@ const lv_obj_class_t GVarButton::gv_value_class = {
     .destructor_cb = nullptr,
     .user_data = nullptr,
     .event_cb = nullptr,
-    .width_def = LV_SIZE_CONTENT,
+    .width_def = GVarButton::GVAR_VAL_W,
     .height_def = LV_SIZE_CONTENT,
     .editable = LV_OBJ_CLASS_EDITABLE_INHERIT,
     .group_def = LV_OBJ_CLASS_GROUP_DEF_INHERIT,
@@ -288,8 +288,11 @@ class GVarHeader : public Window
     if (loaded) {
       uint8_t newFM = getFlightMode();
       if (currentFlightMode != newFM) {
-        lv_obj_add_state(labelTexts[newFM], LV_STATE_CHECKED);
         lv_obj_clear_state(labelTexts[currentFlightMode], LV_STATE_CHECKED);
+        positionLabel(currentFlightMode, false);
+
+        lv_obj_add_state(labelTexts[newFM], LV_STATE_CHECKED);
+        positionLabel(newFM, true);
 
         currentFlightMode = newFM;
       }
@@ -327,6 +330,20 @@ class GVarHeader : public Window
     }
 
     lv_obj_update_layout(lvobj);
+    positionLabel(currentFlightMode, true);
+  }
+
+  void positionLabel(uint8_t flightMode, bool active)
+  {
+    auto label = labelTexts[flightMode];
+    const coord_t rowY =
+        (flightMode / GVarButton::GVAR_COLS) * HEADER_ROW_H;
+    const coord_t y = active
+                          ? (HDR_H - lv_obj_get_height(label)) / 2
+                          : rowY +
+                                (HEADER_ROW_H - lv_obj_get_height(label)) / 2;
+    lv_obj_set_y(label, y);
+    if (active) lv_obj_move_foreground(label);
   }
 };
 
