@@ -242,7 +242,7 @@ const lv_obj_class_t GVarButton::gv_value_class = {
     .user_data = nullptr,
     .event_cb = nullptr,
     .width_def = GVarButton::GVAR_VAL_W,
-    .height_def = EdgeTxStyles::STD_FONT_HEIGHT,
+    .height_def = EdgeTxStyles::STD_FONT_HEIGHT - 2,
     .editable = LV_OBJ_CLASS_EDITABLE_INHERIT,
     .group_def = LV_OBJ_CLASS_GROUP_DEF_INHERIT,
     .instance_size = sizeof(lv_label_t),
@@ -294,7 +294,7 @@ class GVarHeader : public Window
       labelTexts[flightMode] = etx_create(&GVarButton::gv_value_class, lvobj);
       lv_label_set_text(labelTexts[flightMode], label);
       lv_obj_set_pos(labelTexts[flightMode], (flightMode % GVarButton::GVAR_COLS) * GVarButton::GVAR_VAL_W + GVarButton::GVAR_NAME_SIZE + PAD_SMALL + PAD_BORDER + PAD_TINY * 2,
-                      (flightMode / GVarButton::GVAR_COLS) * EdgeTxStyles::STD_FONT_HEIGHT + 1);
+                      (flightMode / GVarButton::GVAR_COLS) * EdgeTxStyles::STD_FONT_HEIGHT + 2);
 
       if (flightMode == currentFlightMode) {
         lv_obj_add_state(labelTexts[flightMode], LV_STATE_CHECKED);

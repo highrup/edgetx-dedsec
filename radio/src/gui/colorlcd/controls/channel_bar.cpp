@@ -128,6 +128,7 @@ OutputChannelBar::OutputChannelBar(Window* parent, const rect_t& rect,
         COLOR_THEME_ACTIVE_INDEX),
     drawLimits(drawLimits)
 {
+  lv_obj_set_y(valText, (height() - VAL_H) / 2);
   setRowFocused(false);
 
   if (drawLimits) {

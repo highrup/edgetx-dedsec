@@ -259,6 +259,8 @@ class SensorButton : public ListLineButton
   {
     if (idLabel) {
       showId = g_model.showInstanceIds;
+      lv_obj_set_y(numLabel, showId ? PAD_TINY
+                                    : (height() - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
       if (showId) {
         lv_obj_clear_flag(idLabel, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_state(numLabel, ETX_STATE_VALUE_SMALL_FONT);
@@ -266,6 +268,9 @@ class SensorButton : public ListLineButton
         lv_obj_add_flag(idLabel, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_state(numLabel, ETX_STATE_VALUE_SMALL_FONT);
       }
+    } else {
+      lv_obj_set_y(numLabel,
+                   (height() - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
     }
   }
 
@@ -282,7 +287,8 @@ class SensorButton : public ListLineButton
     lv_obj_enable_style_refresh(false);
 
     numLabel = tsStyle.newNum(lvobj, index);
-    lv_obj_set_pos(numLabel, PAD_TINY, PAD_TINY);
+    lv_obj_set_pos(numLabel, PAD_TINY,
+                   (height() - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
 
     TelemetrySensor* sensor = &g_model.telemetrySensors[index];
     if (sensor->type == TELEM_TYPE_CUSTOM) {
@@ -296,7 +302,8 @@ class SensorButton : public ListLineButton
 
     strAppend(s, g_model.telemetrySensors[index].label, TELEM_LABEL_LEN);
     nameLabel = tsStyle.newName(lvobj, s);
-    lv_obj_set_pos(nameLabel, TSStyle::NUM_W + PAD_SMALL, PAD_MEDIUM/2);
+    lv_obj_set_pos(nameLabel, TSStyle::NUM_W + PAD_SMALL,
+                   (height() - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
 
     auto mask = getBuiltinIcon(ICON_DOT);
     fresh = lv_canvas_create(lvobj);
@@ -307,7 +314,9 @@ class SensorButton : public ListLineButton
     lv_obj_add_flag(fresh, LV_OBJ_FLAG_HIDDEN);
 
     valLabel = tsStyle.newValue(lvobj);
-    lv_obj_set_pos(valLabel, TSStyle::NUM_W + TSStyle::NAME_W + PAD_LARGE * 3, PAD_MEDIUM/2);
+    lv_obj_set_pos(valLabel,
+                   TSStyle::NUM_W + TSStyle::NAME_W + PAD_LARGE * 3,
+                   (height() - EdgeTxStyles::STD_FONT_HEIGHT) / 2);
 
     lv_obj_update_layout(lvobj);
 
