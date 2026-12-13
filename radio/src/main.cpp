@@ -73,7 +73,7 @@ class TriggeredScreensaver : public Window
 {
  public:
   static constexpr uint8_t FRAME_COUNT = 19;
-  static constexpr tmr10ms_t FRAME_TIME = 20;
+  static constexpr tmr10ms_t FRAME_TIME = 15;
 
   TriggeredScreensaver() :
       Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H})
@@ -82,7 +82,7 @@ class TriggeredScreensaver : public Window
     pushLayer(false);
     etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
 
-    frameImage = new StaticImage(this, {0, 0, LCD_W, LCD_H}, nullptr, true);
+    frameImage = new StaticBitmap(this, {0, 0, LCD_W, LCD_H});
     showFrame(0);
     startedAt = get_tmr10ms();
   }
@@ -109,10 +109,10 @@ class TriggeredScreensaver : public Window
     char path[48];
     snprintf(path, sizeof(path), "/IMAGES/dedsec/screensaver/%u.png",
              index + 1);
-    frameImage->setSource(path);
+    if (f_stat(path, nullptr) == FR_OK) frameImage->setSource(path);
   }
 
-  StaticImage* frameImage = nullptr;
+  StaticBitmap* frameImage = nullptr;
   tmr10ms_t startedAt = 0;
   uint8_t frame = 0;
 };
