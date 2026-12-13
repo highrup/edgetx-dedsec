@@ -949,12 +949,15 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     auto widgetData = getPersistentData();
     static const char* modeNames[] = {
-        "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]",
-        "[ PIT MODE ]", "[ ANGLE ]", "[ PREARM ]", "[ VISIBLE ]"};
+        "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]", "[ PIT MODE ]",
+        "[ VISIBLE ]", "[ ANGLE ]", "[ HORIZON ]", "[ PREARM ]"};
+    // Keep the persisted source order stable while choosing the display
+    // priority independently. This avoids remapping existing assignments.
+    static const uint8_t modeOptionIndexes[] = {5, 6, 7, 8, 11, 9, 12, 10};
     const char* activeMode = nullptr;
-    for (uint8_t i = 0; i < 7; ++i) {
+    for (uint8_t i = 0; i < 8; ++i) {
       const mixsrc_t source =
-          widgetData->options[5 + i].value.unsignedValue;
+          widgetData->options[modeOptionIndexes[i]].value.unsignedValue;
       if (source != MIXSRC_NONE && getValue(source) > 0) {
         activeMode = modeNames[i];
         break;
@@ -1264,6 +1267,7 @@ const WidgetOption GimbalControlWidget::options[] = {
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"Prearm source", WidgetOption::Source, MIXSRC_NONE},
     {"LED source", WidgetOption::Source, MIXSRC_NONE},
+    {"Horizon source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 template <class T>
@@ -1297,7 +1301,7 @@ class GimbalControlWidgetFactory : public DedsecWidgetFactory<GimbalControlWidge
     auto widgetData = g_model.getWidgetData(screenNum, zoneNum);
     // Migrate the original layout, where the six sources occupied indexes
     // 4..9 and FPV mode was index 10.  FPV mode now precedes one contiguous
-    // source group, with the new LED source appended to that group.
+    // source group, with the new LED and Horizon sources appended.
     if (widgetData->options.size() == 11 &&
         widgetData->options[4].type == WOV_Source &&
         widgetData->options[10].type == WOV_Unsigned) {
@@ -1312,6 +1316,14 @@ class GimbalControlWidgetFactory : public DedsecWidgetFactory<GimbalControlWidge
       ledOption.type = WOV_Source;
       ledOption.value.unsignedValue = MIXSRC_NONE;
       widgetData->options.push_back(ledOption);
+    }
+    // The immediately previous layout already contains LED at index 11;
+    // append Horizon without shifting any existing saved assignment.
+    if (widgetData->options.size() == 12) {
+      WidgetOptionValueTyped horizonOption;
+      horizonOption.type = WOV_Source;
+      horizonOption.value.unsignedValue = MIXSRC_NONE;
+      widgetData->options.push_back(horizonOption);
     }
   }
 };
