@@ -76,7 +76,7 @@ class FunctionLineButton : public ListLineButton
   static constexpr coord_t FN_W = RP_X - FN_X - PAD_TINY;
   static constexpr coord_t EN_X = ListLineButton::GRP_W - PAD_BORDER * 2 - EN_SZ - PAD_TINY;
   static constexpr coord_t EN_Y =
-      (ROW_H - EN_SZ) / 2 - (NM_Y - PREVIOUS_NM_Y);
+      (ROW_H - EN_SZ) / 2 - (NM_Y - PREVIOUS_NM_Y) - 3;
 
  protected:
   const CustomFunctionData *cfn;
