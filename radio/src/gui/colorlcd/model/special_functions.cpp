@@ -113,17 +113,11 @@ void FunctionLineButton::delayedInit()
   sfEnable = sf_enable_state_create(lvobj);
   lv_obj_clear_flag(sfEnable, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_user_data(sfEnable, this);
-  lv_obj_set_pos(sfEnable, EN_X, 0);
+  lv_obj_set_pos(sfEnable, EN_X, EN_Y);
   updateEnableStyle();
 
   lv_obj_enable_style_refresh(true);
   lv_obj_refresh_style(lvobj, LV_PART_ANY, LV_STYLE_PROP_ANY);
-  lv_obj_update_layout(lvobj);
-  lv_obj_set_y(sfEnable,
-               lv_obj_get_y(sfRepeat) +
-                   (lv_obj_get_height(sfRepeat) -
-                    lv_obj_get_height(sfEnable)) /
-                       2);
 
   refresh();
 }

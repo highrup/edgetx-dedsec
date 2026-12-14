@@ -45,10 +45,16 @@ static void input_mix_line_constructor(const lv_obj_class_t* class_p,
   lv_obj_set_style_border_width(
       obj, 0, LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_CHECKED);
 
-  // Active rows remain white until focused, when the whole row inverts.
-  etx_solid_bg(obj, COLOR_THEME_PRIMARY1_INDEX,
+  // Only the focused right-side row is inverted.
+  etx_solid_bg(obj, COLOR_BLACK_INDEX, LV_PART_MAIN);
+  etx_txt_color(obj, COLOR_WHITE_INDEX, LV_PART_MAIN);
+  etx_solid_bg(obj, COLOR_BLACK_INDEX, LV_PART_MAIN | LV_STATE_CHECKED);
+  etx_txt_color(obj, COLOR_WHITE_INDEX, LV_PART_MAIN | LV_STATE_CHECKED);
+  etx_solid_bg(obj, COLOR_WHITE_INDEX, LV_PART_MAIN | LV_STATE_FOCUSED);
+  etx_txt_color(obj, COLOR_BLACK_INDEX, LV_PART_MAIN | LV_STATE_FOCUSED);
+  etx_solid_bg(obj, COLOR_WHITE_INDEX,
                LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_CHECKED);
-  etx_txt_color(obj, COLOR_THEME_PRIMARY2_INDEX,
+  etx_txt_color(obj, COLOR_BLACK_INDEX,
                 LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_CHECKED);
 }
 
