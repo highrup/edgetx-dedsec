@@ -426,10 +426,10 @@ class GpsLocatorWidget : public DedsecWindowWidget
       lv_obj_set_style_border_color(
           radar, makeLvColor(colorToRGB(accentColor)), LV_PART_MAIN);
     }
-    for (uint8_t i = 0; i < 8; ++i) {
-      if (edgeTicks[i])
+    for (uint8_t i = 0; i < 2; ++i) {
+      if (radarCrosshair[i])
         etx_line_color_from_flags(
-            edgeTicks[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+            radarCrosshair[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     }
     for (uint8_t i = 0; i < 4; ++i) {
       if (compassLabels[i])
@@ -455,44 +455,22 @@ class GpsLocatorWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(radar, 1, LV_PART_MAIN);
     lv_obj_clear_flag(radar, LV_OBJ_FLAG_CLICKABLE);
 
-    const coord_t quarter = radarSize / 4;
-    const coord_t threeQuarter = radarSize - quarter;
-    const coord_t tickLength =
+    const coord_t center = radarSize / 2;
+    const coord_t crossLength =
         min((coord_t)6, (coord_t)(radarSize / 6));
-    const coord_t tickStart = 3;
-    const coord_t tickEnd = tickStart + tickLength;
-    edgeTickPoints[0][0] = {(lv_coord_t)quarter, (lv_coord_t)tickStart};
-    edgeTickPoints[0][1] = {(lv_coord_t)quarter, (lv_coord_t)tickEnd};
-    edgeTickPoints[1][0] = {(lv_coord_t)threeQuarter,
-                            (lv_coord_t)tickStart};
-    edgeTickPoints[1][1] = {(lv_coord_t)threeQuarter,
-                            (lv_coord_t)tickEnd};
-    edgeTickPoints[2][0] = {(lv_coord_t)quarter,
-                            (lv_coord_t)(radarSize - 1 - tickStart)};
-    edgeTickPoints[2][1] = {(lv_coord_t)quarter,
-                            (lv_coord_t)(radarSize - 1 - tickEnd)};
-    edgeTickPoints[3][0] = {(lv_coord_t)threeQuarter,
-                            (lv_coord_t)(radarSize - 1 - tickStart)};
-    edgeTickPoints[3][1] = {(lv_coord_t)threeQuarter,
-                            (lv_coord_t)(radarSize - 1 - tickEnd)};
-    edgeTickPoints[4][0] = {(lv_coord_t)tickStart, (lv_coord_t)quarter};
-    edgeTickPoints[4][1] = {(lv_coord_t)tickEnd, (lv_coord_t)quarter};
-    edgeTickPoints[5][0] = {(lv_coord_t)tickStart,
-                            (lv_coord_t)threeQuarter};
-    edgeTickPoints[5][1] = {(lv_coord_t)tickEnd,
-                            (lv_coord_t)threeQuarter};
-    edgeTickPoints[6][0] = {(lv_coord_t)(radarSize - 1 - tickStart),
-                            (lv_coord_t)quarter};
-    edgeTickPoints[6][1] = {(lv_coord_t)(radarSize - 1 - tickEnd),
-                            (lv_coord_t)quarter};
-    edgeTickPoints[7][0] = {(lv_coord_t)(radarSize - 1 - tickStart),
-                            (lv_coord_t)threeQuarter};
-    edgeTickPoints[7][1] = {(lv_coord_t)(radarSize - 1 - tickEnd),
-                            (lv_coord_t)threeQuarter};
-    for (uint8_t i = 0; i < 8; ++i) {
-      edgeTicks[i] = lv_line_create(radar);
-      lv_obj_set_style_line_width(edgeTicks[i], 1, LV_PART_MAIN);
-      lv_line_set_points(edgeTicks[i], edgeTickPoints[i], 2);
+    const coord_t crossHalf = crossLength / 2;
+    radarCrosshairPoints[0][0] = {
+        (lv_coord_t)(center - crossHalf), (lv_coord_t)center};
+    radarCrosshairPoints[0][1] = {
+        (lv_coord_t)(center + crossHalf), (lv_coord_t)center};
+    radarCrosshairPoints[1][0] = {
+        (lv_coord_t)center, (lv_coord_t)(center - crossHalf)};
+    radarCrosshairPoints[1][1] = {
+        (lv_coord_t)center, (lv_coord_t)(center + crossHalf)};
+    for (uint8_t i = 0; i < 2; ++i) {
+      radarCrosshair[i] = lv_line_create(radar);
+      lv_obj_set_style_line_width(radarCrosshair[i], 1, LV_PART_MAIN);
+      lv_line_set_points(radarCrosshair[i], radarCrosshairPoints[i], 2);
     }
 
     marker = lv_obj_create(radar);
@@ -528,10 +506,10 @@ class GpsLocatorWidget : public DedsecWindowWidget
 
   coord_t radarSize = 0;
   lv_obj_t* radar = nullptr;
-  lv_obj_t* edgeTicks[8] = {};
+  lv_obj_t* radarCrosshair[2] = {};
   lv_obj_t* marker = nullptr;
   lv_obj_t* compassLabels[4] = {};
-  lv_point_t edgeTickPoints[8][2];
+  lv_point_t radarCrosshairPoints[2][2];
 };
 
 const WidgetOption GpsLocatorWidget::options[] = {
