@@ -428,6 +428,10 @@ class GpsLocatorWidget : public DedsecWindowWidget
     }
     if (horizontalLine) etx_line_color_from_flags(horizontalLine, accentColor);
     if (verticalLine) etx_line_color_from_flags(verticalLine, accentColor);
+    for (uint8_t i = 0; i < 4; ++i) {
+      if (compassLabels[i])
+        etx_txt_color_from_flags(compassLabels[i], accentColor);
+    }
     if (marker) etx_bg_color_from_flags(marker, accentColor);
   }
 
@@ -466,6 +470,23 @@ class GpsLocatorWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(marker, 0, LV_PART_MAIN);
     lv_obj_clear_flag(marker, LV_OBJ_FLAG_CLICKABLE);
 
+    static const char* compassText[] = {"N", "E", "S", "W"};
+    for (uint8_t i = 0; i < 4; ++i) {
+      compassLabels[i] = etx_label_create(radar, FONT_XXS_INDEX);
+      lv_label_set_text(compassLabels[i], compassText[i]);
+      lv_obj_update_layout(compassLabels[i]);
+    }
+    lv_obj_set_pos(compassLabels[0],
+                   (radarSize - lv_obj_get_width(compassLabels[0])) / 2, 1);
+    lv_obj_set_pos(compassLabels[1],
+                   radarSize - lv_obj_get_width(compassLabels[1]) - 2,
+                   (radarSize - lv_obj_get_height(compassLabels[1])) / 2);
+    lv_obj_set_pos(compassLabels[2],
+                   (radarSize - lv_obj_get_width(compassLabels[2])) / 2,
+                   radarSize - lv_obj_get_height(compassLabels[2]) - 1);
+    lv_obj_set_pos(compassLabels[3], 2,
+                   (radarSize - lv_obj_get_height(compassLabels[3])) / 2);
+
     const coord_t dataX = PAD_SMALL * 2 + radarSize - 3;
     bodyLabel = new StaticText(
         this, {dataX, TITLE_HEIGHT + PAD_TINY, width() - dataX - PAD_SMALL,
@@ -479,6 +500,7 @@ class GpsLocatorWidget : public DedsecWindowWidget
   lv_obj_t* horizontalLine = nullptr;
   lv_obj_t* verticalLine = nullptr;
   lv_obj_t* marker = nullptr;
+  lv_obj_t* compassLabels[4] = {};
   lv_point_t horizontalPoints[2];
   lv_point_t verticalPoints[2];
 };
@@ -533,6 +555,12 @@ class LastLocationWidget : public DedsecWindowWidget
              hasFix ? lastLongitude.c_str() : "--",
              (unsigned long)minutes, (unsigned long)seconds);
     bodyLabel->setText(text);
+    if (locationArrow) {
+      if (hasFix)
+        lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
+      else
+        lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
+    }
   }
 
   void update() override
@@ -545,6 +573,7 @@ class LastLocationWidget : public DedsecWindowWidget
       lv_obj_set_style_img_recolor_opa(trackingIcon->getLvObj(), LV_OPA_COVER,
                                        LV_PART_MAIN);
     }
+    if (locationArrow) etx_line_color_from_flags(locationArrow, textColor);
   }
 
   static const WidgetOption options[];
@@ -560,6 +589,18 @@ class LastLocationWidget : public DedsecWindowWidget
     trackingIcon =
         new StaticIcon(this, width() - 51, height() - 52, ICON_TRACKING,
                        COLOR_THEME_PRIMARY2_INDEX);
+
+    arrowPoints[0] = {0, 6};
+    arrowPoints[1] = {6, 0};
+    arrowPoints[2] = {12, 6};
+    arrowPoints[3] = {6, 0};
+    arrowPoints[4] = {6, 14};
+    locationArrow = lv_line_create(lvobj);
+    lv_line_set_points(locationArrow, arrowPoints, 5);
+    lv_obj_set_pos(locationArrow, PAD_SMALL + 18,
+                   TITLE_HEIGHT + EdgeTxStyles::STD_FONT_HEIGHT * 3 +
+                       PAD_SMALL);
+    lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
   }
 
   bool hasFix = false;
@@ -567,6 +608,8 @@ class LastLocationWidget : public DedsecWindowWidget
   std::string lastLatitude;
   std::string lastLongitude;
   StaticIcon* trackingIcon = nullptr;
+  lv_obj_t* locationArrow = nullptr;
+  lv_point_t arrowPoints[5];
 };
 
 const WidgetOption LastLocationWidget::options[] = {
