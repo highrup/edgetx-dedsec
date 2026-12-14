@@ -424,13 +424,17 @@ class GpsLocatorWidget : public DedsecWindowWidget
     if (!loaded || deleted()) return;
     if (radar) {
       lv_obj_set_style_border_color(
-          radar, makeLvColor(colorToRGB(accentColor)), LV_PART_MAIN);
+          radar, makeLvColor(COLOR_THEME_DISABLED), LV_PART_MAIN);
     }
-    if (horizontalLine) etx_line_color_from_flags(horizontalLine, accentColor);
-    if (verticalLine) etx_line_color_from_flags(verticalLine, accentColor);
+    for (uint8_t i = 0; i < 8; ++i) {
+      if (edgeTicks[i])
+        etx_line_color_from_flags(
+            edgeTicks[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+    }
     for (uint8_t i = 0; i < 4; ++i) {
       if (compassLabels[i])
-        etx_txt_color_from_flags(compassLabels[i], accentColor);
+        etx_txt_color_from_flags(
+            compassLabels[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     }
     if (marker) etx_bg_color_from_flags(marker, accentColor);
   }
@@ -452,17 +456,36 @@ class GpsLocatorWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(radar, 1, LV_PART_MAIN);
     lv_obj_clear_flag(radar, LV_OBJ_FLAG_CLICKABLE);
 
-    horizontalPoints[0] = {2, (lv_coord_t)(radarSize / 2)};
-    horizontalPoints[1] = {(lv_coord_t)(radarSize - 3),
-                           (lv_coord_t)(radarSize / 2)};
-    horizontalLine = lv_line_create(radar);
-    lv_line_set_points(horizontalLine, horizontalPoints, 2);
-
-    verticalPoints[0] = {(lv_coord_t)(radarSize / 2), 2};
-    verticalPoints[1] = {(lv_coord_t)(radarSize / 2),
-                         (lv_coord_t)(radarSize - 3)};
-    verticalLine = lv_line_create(radar);
-    lv_line_set_points(verticalLine, verticalPoints, 2);
+    const coord_t quarter = radarSize / 4;
+    const coord_t threeQuarter = radarSize - quarter;
+    edgeTickPoints[0][0] = {(lv_coord_t)quarter, 1};
+    edgeTickPoints[0][1] = {(lv_coord_t)quarter, 7};
+    edgeTickPoints[1][0] = {(lv_coord_t)threeQuarter, 1};
+    edgeTickPoints[1][1] = {(lv_coord_t)threeQuarter, 7};
+    edgeTickPoints[2][0] = {(lv_coord_t)quarter,
+                            (lv_coord_t)(radarSize - 2)};
+    edgeTickPoints[2][1] = {(lv_coord_t)quarter,
+                            (lv_coord_t)(radarSize - 8)};
+    edgeTickPoints[3][0] = {(lv_coord_t)threeQuarter,
+                            (lv_coord_t)(radarSize - 2)};
+    edgeTickPoints[3][1] = {(lv_coord_t)threeQuarter,
+                            (lv_coord_t)(radarSize - 8)};
+    edgeTickPoints[4][0] = {1, (lv_coord_t)quarter};
+    edgeTickPoints[4][1] = {7, (lv_coord_t)quarter};
+    edgeTickPoints[5][0] = {1, (lv_coord_t)threeQuarter};
+    edgeTickPoints[5][1] = {7, (lv_coord_t)threeQuarter};
+    edgeTickPoints[6][0] = {(lv_coord_t)(radarSize - 2),
+                            (lv_coord_t)quarter};
+    edgeTickPoints[6][1] = {(lv_coord_t)(radarSize - 8),
+                            (lv_coord_t)quarter};
+    edgeTickPoints[7][0] = {(lv_coord_t)(radarSize - 2),
+                            (lv_coord_t)threeQuarter};
+    edgeTickPoints[7][1] = {(lv_coord_t)(radarSize - 8),
+                            (lv_coord_t)threeQuarter};
+    for (uint8_t i = 0; i < 8; ++i) {
+      edgeTicks[i] = lv_line_create(radar);
+      lv_line_set_points(edgeTicks[i], edgeTickPoints[i], 2);
+    }
 
     marker = lv_obj_create(radar);
     lv_obj_set_size(marker, 3, 3);
@@ -497,12 +520,10 @@ class GpsLocatorWidget : public DedsecWindowWidget
 
   coord_t radarSize = 0;
   lv_obj_t* radar = nullptr;
-  lv_obj_t* horizontalLine = nullptr;
-  lv_obj_t* verticalLine = nullptr;
+  lv_obj_t* edgeTicks[8] = {};
   lv_obj_t* marker = nullptr;
   lv_obj_t* compassLabels[4] = {};
-  lv_point_t horizontalPoints[2];
-  lv_point_t verticalPoints[2];
+  lv_point_t edgeTickPoints[8][2];
 };
 
 const WidgetOption GpsLocatorWidget::options[] = {
@@ -590,11 +611,11 @@ class LastLocationWidget : public DedsecWindowWidget
         new StaticIcon(this, width() - 51, height() - 52, ICON_TRACKING,
                        COLOR_THEME_PRIMARY2_INDEX);
 
-    arrowPoints[0] = {0, 6};
-    arrowPoints[1] = {6, 0};
-    arrowPoints[2] = {12, 6};
-    arrowPoints[3] = {6, 0};
-    arrowPoints[4] = {6, 14};
+    arrowPoints[0] = {6, 0};
+    arrowPoints[1] = {12, 14};
+    arrowPoints[2] = {6, 10};
+    arrowPoints[3] = {0, 14};
+    arrowPoints[4] = {6, 0};
     locationArrow = lv_line_create(lvobj);
     lv_line_set_points(locationArrow, arrowPoints, 5);
     lv_obj_set_pos(locationArrow, PAD_SMALL + 18,
