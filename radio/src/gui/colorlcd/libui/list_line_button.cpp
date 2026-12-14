@@ -37,13 +37,8 @@ static void input_mix_line_constructor(const lv_obj_class_t* class_p,
       LV_PART_MAIN | LV_STATE_CHECKED,
       LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_CHECKED};
   for (auto selector : rowStates) {
-    lv_obj_set_style_border_side(obj, LV_BORDER_SIDE_BOTTOM, selector);
-    lv_obj_set_style_border_width(obj, 1, selector);
+    lv_obj_set_style_border_width(obj, 0, selector);
   }
-  lv_obj_set_style_border_width(obj, 0,
-                                LV_PART_MAIN | LV_STATE_FOCUSED);
-  lv_obj_set_style_border_width(
-      obj, 0, LV_PART_MAIN | LV_STATE_FOCUSED | LV_STATE_CHECKED);
 
   // Only the focused right-side row is inverted.
   etx_solid_bg(obj, COLOR_BLACK_INDEX, LV_PART_MAIN);

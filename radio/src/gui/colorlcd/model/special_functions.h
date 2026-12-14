@@ -49,22 +49,32 @@ class FunctionLineButton : public ListLineButton
 
   void checkEvents() override;
 
+  static LAYOUT_SIZE_SCALED(ROW_H, 32, 44)
   static constexpr coord_t NM_X = PAD_TINY;
-  static LAYOUT_SIZE_SCALED(NM_Y, 4, 10)
+  static constexpr coord_t NM_Y =
+      (ROW_H - EdgeTxStyles::STD_FONT_HEIGHT) / 2;
   static LAYOUT_SIZE_SCALED(NM_W, 43, 40)
   static constexpr coord_t SW_X = NM_X + NM_W + PAD_TINY;
-  static LAYOUT_SIZE(SW_Y, NM_Y, 0)
+  static LAYOUT_SIZE(SW_Y_BASE, NM_Y, 0)
   static LAYOUT_SIZE_SCALED(SW_W, 70, 198)
   static LAYOUT_SIZE(FN_X, SW_X + SW_W + PAD_TINY, NM_X + NM_W + PAD_TINY)
-  static LAYOUT_SIZE_SCALED(FN_Y, 4, 20)
+  static LAYOUT_SIZE_SCALED(FN_Y_BASE, 4, 20)
+#if NARROW_LAYOUT
+  static constexpr coord_t STACK_H =
+      FN_Y_BASE - SW_Y_BASE + EdgeTxStyles::STD_FONT_HEIGHT;
+  static constexpr coord_t SW_Y = (ROW_H - STACK_H) / 2;
+  static constexpr coord_t FN_Y = SW_Y + FN_Y_BASE - SW_Y_BASE;
+#else
+  static constexpr coord_t SW_Y = SW_Y_BASE;
+  static constexpr coord_t FN_Y = FN_Y_BASE;
+#endif
   static LAYOUT_SIZE_SCALED(RP_W, 40, 34)
   static LAYOUT_VAL_SCALED(EN_SZ, 16)
   static constexpr coord_t RP_X = ListLineButton::GRP_W - PAD_BORDER * 2 - RP_W - EN_SZ - PAD_TINY * 2;
   static constexpr coord_t RP_Y = NM_Y;
   static constexpr coord_t FN_W = RP_X - FN_X - PAD_TINY;
   static constexpr coord_t EN_X = ListLineButton::GRP_W - PAD_BORDER * 2 - EN_SZ - PAD_TINY;
-  static constexpr coord_t EN_Y =
-      NM_Y + (EdgeTxStyles::STD_FONT_HEIGHT - EN_SZ) / 2;
+  static constexpr coord_t EN_Y = (ROW_H - EN_SZ) / 2;
 
  protected:
   const CustomFunctionData *cfn;
