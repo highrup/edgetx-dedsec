@@ -414,8 +414,8 @@ class GpsLocatorWidget : public DedsecWindowWidget
     const uint8_t phase = (get_tmr10ms() / 25) & 7;
     static const int8_t markerX[8] = {0, 6, 9, 6, 0, -6, -9, -6};
     static const int8_t markerY[8] = {-9, -6, 0, 6, 9, 6, 0, -6};
-    lv_obj_set_pos(marker, radarSize / 2 + markerX[phase] - 1,
-                   radarSize / 2 + markerY[phase] - 1);
+    lv_obj_set_pos(marker, radarSize / 2 + markerX[phase] - 4,
+                   radarSize / 2 + markerY[phase] - 4);
   }
 
   void update() override
@@ -426,16 +426,16 @@ class GpsLocatorWidget : public DedsecWindowWidget
       lv_obj_set_style_border_color(
           radar, makeLvColor(colorToRGB(accentColor)), LV_PART_MAIN);
     }
-    for (uint8_t i = 0; i < 2; ++i) {
-      if (radarCrosshair[i])
+    for (uint8_t i = 0; i < 4; ++i) {
+      if (markerBrackets[i])
         etx_line_color_from_flags(
-            radarCrosshair[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+            markerBrackets[i], COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     }
     for (uint8_t i = 0; i < 4; ++i) {
       if (compassLabels[i])
         etx_txt_color_from_flags(compassLabels[i], accentColor);
     }
-    if (marker) etx_bg_color_from_flags(marker, accentColor);
+    if (markerDot) etx_bg_color_from_flags(markerDot, accentColor);
   }
 
   static const WidgetOption options[];
@@ -455,29 +455,36 @@ class GpsLocatorWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(radar, 1, LV_PART_MAIN);
     lv_obj_clear_flag(radar, LV_OBJ_FLAG_CLICKABLE);
 
-    const coord_t center = radarSize / 2;
-    const coord_t crossLength =
-        min((coord_t)6, (coord_t)(radarSize / 6));
-    const coord_t crossHalf = crossLength / 2;
-    radarCrosshairPoints[0][0] = {
-        (lv_coord_t)(center - crossHalf), (lv_coord_t)center};
-    radarCrosshairPoints[0][1] = {
-        (lv_coord_t)(center + crossHalf), (lv_coord_t)center};
-    radarCrosshairPoints[1][0] = {
-        (lv_coord_t)center, (lv_coord_t)(center - crossHalf)};
-    radarCrosshairPoints[1][1] = {
-        (lv_coord_t)center, (lv_coord_t)(center + crossHalf)};
-    for (uint8_t i = 0; i < 2; ++i) {
-      radarCrosshair[i] = lv_line_create(radar);
-      lv_obj_set_style_line_width(radarCrosshair[i], 1, LV_PART_MAIN);
-      lv_line_set_points(radarCrosshair[i], radarCrosshairPoints[i], 2);
-    }
-
     marker = lv_obj_create(radar);
-    lv_obj_set_size(marker, 3, 3);
-    lv_obj_set_style_bg_opa(marker, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_size(marker, 9, 9);
+    lv_obj_set_style_bg_opa(marker, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_width(marker, 0, LV_PART_MAIN);
     lv_obj_clear_flag(marker, LV_OBJ_FLAG_CLICKABLE);
+
+    markerDot = lv_obj_create(marker);
+    lv_obj_set_pos(markerDot, 3, 3);
+    lv_obj_set_size(markerDot, 3, 3);
+    lv_obj_set_style_bg_opa(markerDot, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_border_width(markerDot, 0, LV_PART_MAIN);
+    lv_obj_clear_flag(markerDot, LV_OBJ_FLAG_CLICKABLE);
+
+    markerBracketPoints[0][0] = {0, 2};
+    markerBracketPoints[0][1] = {0, 0};
+    markerBracketPoints[0][2] = {2, 0};
+    markerBracketPoints[1][0] = {6, 0};
+    markerBracketPoints[1][1] = {8, 0};
+    markerBracketPoints[1][2] = {8, 2};
+    markerBracketPoints[2][0] = {8, 6};
+    markerBracketPoints[2][1] = {8, 8};
+    markerBracketPoints[2][2] = {6, 8};
+    markerBracketPoints[3][0] = {2, 8};
+    markerBracketPoints[3][1] = {0, 8};
+    markerBracketPoints[3][2] = {0, 6};
+    for (uint8_t i = 0; i < 4; ++i) {
+      markerBrackets[i] = lv_line_create(marker);
+      lv_obj_set_style_line_width(markerBrackets[i], 1, LV_PART_MAIN);
+      lv_line_set_points(markerBrackets[i], markerBracketPoints[i], 3);
+    }
 
     static const char* compassText[] = {"N", "E", "S", "W"};
     for (uint8_t i = 0; i < 4; ++i) {
@@ -506,10 +513,11 @@ class GpsLocatorWidget : public DedsecWindowWidget
 
   coord_t radarSize = 0;
   lv_obj_t* radar = nullptr;
-  lv_obj_t* radarCrosshair[2] = {};
   lv_obj_t* marker = nullptr;
+  lv_obj_t* markerDot = nullptr;
+  lv_obj_t* markerBrackets[4] = {};
   lv_obj_t* compassLabels[4] = {};
-  lv_point_t radarCrosshairPoints[2][2];
+  lv_point_t markerBracketPoints[4][3];
 };
 
 const WidgetOption GpsLocatorWidget::options[] = {
