@@ -236,18 +236,15 @@ void ScreenSetupPage::build(Window* window)
     lv_obj_center(obj);
     // Keep the idle action button opaque against the artwork. The focused
     // selector remains controlled by the existing theme focus style.
-    // This button sits over the UI artwork, so its normal state must be
-    // explicitly opaque rather than inheriting the theme's translucent fill.
-    lv_obj_set_style_bg_color(obj, lv_color_black(),
-                              LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(obj, LV_OPA_COVER,
-                            LV_PART_MAIN | LV_STATE_DEFAULT);
+    etx_solid_bg(obj, COLOR_BLACK_INDEX, LV_PART_MAIN);
   }
 
   auto art = new StaticIcon(window, 0, 0, ICON_UI_WIDGET_ART,
                             COLOR_THEME_PRIMARY2_INDEX);
   lv_obj_add_flag(art->getLvObj(), LV_OBJ_FLAG_FLOATING);
   lv_obj_align(art->getLvObj(), LV_ALIGN_BOTTOM_RIGHT, -10, 0);
+  // The artwork is decorative and must remain behind every page control.
+  lv_obj_move_background(art->getLvObj());
 }
 
 void ScreenSetupPage::clearLayoutOptions()
