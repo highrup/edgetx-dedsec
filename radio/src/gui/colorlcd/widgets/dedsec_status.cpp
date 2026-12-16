@@ -5,6 +5,7 @@
 
 #include "widget.h"
 
+#include <algorithm>
 #include <math.h>
 
 #include "edgetx.h"
@@ -874,9 +875,13 @@ class LinkAnalyzerWidget : public DedsecWindowWidget
     metricLabels[3]->setText((std::string("RF PWR\n") + sourceValueText(powerSource)).c_str());
 
     const uint8_t activeBars = (quality + 9) / 10;
-    for (uint8_t i = 0; i < 10; ++i)
-      lv_obj_set_style_bg_opa(bars[i], i < activeBars ? LV_OPA_COVER : LV_OPA_20,
+    for (uint8_t i = 0; i < 10; ++i) {
+      barActive[i] = i < activeBars;
+      lv_obj_set_style_bg_opa(bars[i],
+                              barActive[i] ? LV_OPA_COVER : LV_OPA_TRANSP,
                               LV_PART_MAIN);
+      lv_obj_invalidate(bars[i]);
+    }
   }
 
   void update() override
@@ -923,14 +928,51 @@ class LinkAnalyzerWidget : public DedsecWindowWidget
       lv_obj_set_pos(bars[i], PAD_SMALL + i * (barW + gap), barBottom - barH);
       lv_obj_set_size(bars[i], barW, barH);
       lv_obj_set_style_border_width(bars[i], 0, LV_PART_MAIN);
-      lv_obj_set_style_bg_opa(bars[i], LV_OPA_20, LV_PART_MAIN);
+      lv_obj_set_style_bg_opa(bars[i], LV_OPA_TRANSP, LV_PART_MAIN);
       lv_obj_clear_flag(bars[i], LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_event_cb(bars[i], drawInactiveDither, LV_EVENT_DRAW_POST,
+                          this);
+    }
+  }
+
+  static void drawInactiveDither(lv_event_t* event)
+  {
+    auto widget =
+        static_cast<LinkAnalyzerWidget*>(lv_event_get_user_data(event));
+    lv_obj_t* bar = lv_event_get_target(event);
+    uint8_t index = 0;
+    while (index < 10 && widget->bars[index] != bar) ++index;
+    if (index >= 10 || widget->barActive[index]) return;
+
+    lv_draw_ctx_t* drawCtx = lv_event_get_draw_ctx(event);
+    if (!drawCtx) return;
+
+    lv_area_t area;
+    lv_obj_get_coords(bar, &area);
+    lv_draw_rect_dsc_t pixelStyle;
+    lv_draw_rect_dsc_init(&pixelStyle);
+    pixelStyle.bg_color = lv_obj_get_style_bg_color(bar, LV_PART_MAIN);
+    pixelStyle.bg_opa = LV_OPA_40;
+    pixelStyle.border_opa = LV_OPA_TRANSP;
+
+    constexpr lv_coord_t pixel = 2;
+    constexpr lv_coord_t step = 4;
+    uint8_t row = 0;
+    for (lv_coord_t y = area.y1; y <= area.y2; y += pixel, ++row) {
+      const lv_coord_t offset = (row & 1) ? pixel : 0;
+      for (lv_coord_t x = area.x1 + offset; x <= area.x2; x += step) {
+        lv_area_t dot = {x, y,
+                         std::min<lv_coord_t>(x + pixel - 1, area.x2),
+                         std::min<lv_coord_t>(y + pixel - 1, area.y2)};
+        lv_draw_rect(drawCtx, &pixelStyle, &dot);
+      }
     }
   }
 
   StaticText* statusLabel = nullptr;
   StaticText* metricLabels[4] = {nullptr};
   lv_obj_t* bars[10] = {nullptr};
+  bool barActive[10] = {false};
 };
 
 const WidgetOption LinkAnalyzerWidget::options[] = {

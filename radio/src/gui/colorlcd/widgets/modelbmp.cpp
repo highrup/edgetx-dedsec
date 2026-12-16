@@ -137,18 +137,16 @@ class ModelBitmapWidget : public Widget
                                   makeLvColor(colorToRGB(textColor)),
                                   LV_PART_MAIN);
 
-    // Set label position
-    if (isLarge)
-      lv_obj_set_pos(label->getLvObj(), LARGE_LBL_X,
-                     TITLE_HEIGHT + LARGE_LBL_Y);
-    else
-      lv_obj_set_pos(label->getLvObj(), LARGE_LBL_X, TITLE_HEIGHT);
+    // Match the standard DedSec body baseline and row spacing used by
+    // Flight Tracking and the other window widgets.
+    const coord_t bodyTextY = TITLE_HEIGHT + PAD_TINY;
+    lv_obj_set_pos(label->getLvObj(), LARGE_LBL_X,
+                   isLarge ? bodyTextY : TITLE_HEIGHT);
     lv_obj_set_size(label->getLvObj(), width() - LARGE_LBL_X * 2,
                     EdgeTxStyles::STD_FONT_HEIGHT);
 
     lv_obj_set_pos(status->getLvObj(), LARGE_LBL_X,
-                   TITLE_HEIGHT + LARGE_LBL_Y +
-                       EdgeTxStyles::STD_FONT_HEIGHT);
+                   bodyTextY + EdgeTxStyles::STD_FONT_HEIGHT);
     lv_obj_set_size(status->getLvObj(), width() - LARGE_LBL_X * 2,
                     EdgeTxStyles::STD_FONT_HEIGHT);
     // get fill color from options[3]
