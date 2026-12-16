@@ -414,7 +414,7 @@ class DedsecBroadcastDialog : public ModalWindow
                     DEDSEC_BROADCAST_WINDOW_WIDTH -
                         DEDSEC_BROADCAST_TITLE_HEIGHT - PAD_LARGE,
                     DEDSEC_BROADCAST_TITLE_HEIGHT},
-                   "x:\\dedsec\\ broadcast.gif",
+                   "x:\\dedsec\\broadcast.gif",
                    COLOR_THEME_SECONDARY1_INDEX, FONT(XS));
     new StaticText(
         titleBar,
