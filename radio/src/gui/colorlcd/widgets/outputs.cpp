@@ -66,12 +66,15 @@ class InputMonitorChannelValue : public Window
     valueLabel = etx_label_create(lvobj, FONT_XS_INDEX);
     etx_obj_add_style(valueLabel, styles->text_align_right, LV_PART_MAIN);
     etx_txt_color_from_flags(valueLabel, textColor);
-    lv_obj_set_width(valueLabel, LV_PCT(100));
+    lv_obj_set_pos(valueLabel, 0, 0);
+    lv_obj_set_width(valueLabel, width() - PAD_SMALL);
     lv_label_set_text(valueLabel, "");
 
     chanLabel = etx_label_create(lvobj, FONT_XS_INDEX);
     etx_obj_add_style(chanLabel, styles->text_align_left, LV_PART_MAIN);
     etx_txt_color_from_flags(chanLabel, textColor);
+    lv_obj_set_pos(chanLabel, PAD_SMALL, 0);
+    lv_obj_set_width(chanLabel, width() - PAD_SMALL * 2);
     lv_label_set_text(chanLabel, "");
 
     // Keep the live-output bar above the row background and below its text.

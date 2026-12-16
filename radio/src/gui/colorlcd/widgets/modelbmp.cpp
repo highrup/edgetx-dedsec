@@ -146,7 +146,7 @@ class ModelBitmapWidget : public Widget
                     EdgeTxStyles::STD_FONT_HEIGHT);
 
     lv_obj_set_pos(status->getLvObj(), LARGE_LBL_X,
-                   bodyTextY + EdgeTxStyles::STD_FONT_HEIGHT);
+                   bodyTextY + getFontHeight(FONT(XS)));
     lv_obj_set_size(status->getLvObj(), width() - LARGE_LBL_X * 2,
                     EdgeTxStyles::STD_FONT_HEIGHT);
     // get fill color from options[3]
