@@ -157,6 +157,32 @@ class YamlStringTest : public EdgeTxTest
   }
 };
 
+#if defined(PCBV12)
+TEST_F(YamlStringTest, V12StatusLedSettingsRoundTrip)
+{
+  g_eeGeneral.statusLedError = STATUS_LED_COLOR_WHITE;
+  g_eeGeneral.statusLedReady = STATUS_LED_COLOR_OFF;
+  g_eeGeneral.statusLedEmit = STATUS_LED_COLOR_GREEN;
+  g_eeGeneral.frontLedMode = FRONT_LED_MODE_DIM;
+  g_eeGeneral.statusLedDim = 37;
+
+  auto yaml = writeRadio();
+
+  g_eeGeneral.statusLedError = STATUS_LED_COLOR_RED;
+  g_eeGeneral.statusLedReady = STATUS_LED_COLOR_RED;
+  g_eeGeneral.statusLedEmit = STATUS_LED_COLOR_RED;
+  g_eeGeneral.frontLedMode = FRONT_LED_MODE_NORMAL;
+  g_eeGeneral.statusLedDim = 0;
+  readRadio(yaml);
+
+  EXPECT_EQ(STATUS_LED_COLOR_WHITE, g_eeGeneral.statusLedError);
+  EXPECT_EQ(STATUS_LED_COLOR_OFF, g_eeGeneral.statusLedReady);
+  EXPECT_EQ(STATUS_LED_COLOR_GREEN, g_eeGeneral.statusLedEmit);
+  EXPECT_EQ(FRONT_LED_MODE_DIM, g_eeGeneral.frontLedMode);
+  EXPECT_EQ(37, g_eeGeneral.statusLedDim);
+}
+#endif
+
 TEST_F(YamlStringTest, WidgetOptionString)
 {
   for (const auto& c : stringCases) {

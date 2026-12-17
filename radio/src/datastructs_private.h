@@ -1236,10 +1236,12 @@ PACK(struct RadioData {
 
 #if defined(STATUS_LED_SETTINGS)
 #if defined(PCBV12)
-  NOBACKUP(uint8_t statusLedError:2 ENUM(StatusLedColor));
-  NOBACKUP(uint8_t statusLedReady:2 ENUM(StatusLedColor));
-  NOBACKUP(uint8_t statusLedEmit:2 ENUM(StatusLedColor));
-  NOBACKUP(uint8_t frontLedMode:2 ENUM(FrontLedMode));
+  // V12 stores complete color values directly. This avoids splitting the
+  // White/Off bit into a second field, which could be lost across a reload.
+  NOBACKUP(uint8_t statusLedError ENUM(StatusLedColor));
+  NOBACKUP(uint8_t statusLedReady ENUM(StatusLedColor));
+  NOBACKUP(uint8_t statusLedEmit ENUM(StatusLedColor));
+  NOBACKUP(uint8_t frontLedMode ENUM(FrontLedMode));
 #else
   NOBACKUP(uint8_t statusLedError:2 ENUM(StatusLedColor));
   NOBACKUP(uint8_t statusLedReady:2 ENUM(StatusLedColor));
@@ -1252,15 +1254,7 @@ PACK(struct RadioData {
   // dimming, so that 0 (what older settings load as) is full brightness
   NOBACKUP(uint8_t statusLedDim);
   NOBACKUP(int16_t statusLedSrc:10 CUST(r_mixSrcRawEx,w_mixSrcRawEx));
-#if defined(PCBV12)
-  // High bits for the V12's extended White/Off choices.  The low three bits
-  // correspond to Error, Ready and Emit.  Keeping them in this existing
-  // six-bit field preserves RadioData's binary size without signed 1-bit
-  // fields (whose set value is -1).
-  NOBACKUP(int16_t statusLedColorExt:6);
-#else
   NOBACKUP(int16_t statusLedPwmSpare:6 SKIP);
-#endif
 #endif
 
 #if defined(COLORLCD)
