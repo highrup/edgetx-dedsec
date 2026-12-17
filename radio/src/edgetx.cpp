@@ -1807,7 +1807,7 @@ void edgeTxInit()
     else if (!(startOptions & OPENTX_START_NO_CHECKS)) {
       checkAlarm();
       checkAll(true);
-      if (!g_eeGeneral.dontPlayHello) PLAY_MODEL_NAME();
+      PLAY_MODEL_NAME();
     }
 #endif // defined(GUI)
 
