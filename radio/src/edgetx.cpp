@@ -728,8 +728,8 @@ void setStatusLedPhaseColor(uint8_t phase, uint8_t color)
       break;
   }
   g_eeGeneral.statusLedColorExt =
-      (g_eeGeneral.statusLedColorExt & ~(1u << extBit)) |
-      (((color >> 2) & 1u) << extBit);
+      (g_eeGeneral.statusLedColorExt & ~(1 << extBit)) |
+      (((color >> 2) & 1) << extBit);
 #else
   switch (phase) {
     case STATUS_LED_PHASE_ERROR: g_eeGeneral.statusLedError = color; break;

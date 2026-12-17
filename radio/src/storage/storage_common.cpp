@@ -89,26 +89,6 @@ void preModelLoad()
 
 void postRadioSettingsLoad()
 {
-#if defined(PCBV12)
-  // Reject invalid values from damaged or incompatible radio settings before
-  // they reach the Status LED page or LED drivers.
-  bool statusLedSettingsCorrected = false;
-  if (g_eeGeneral.frontLedMode > FRONT_LED_MODE_OFF) {
-    g_eeGeneral.frontLedMode = FRONT_LED_MODE_NORMAL;
-    statusLedSettingsCorrected = true;
-  }
-  if (g_eeGeneral.statusLedDim > STATUS_LED_BRIGHT_MAX) {
-    g_eeGeneral.statusLedDim = 0;
-    statusLedSettingsCorrected = true;
-  }
-  if (g_eeGeneral.statusLedColorExt & ~0x07u) {
-    g_eeGeneral.statusLedColorExt &= 0x07u;
-    statusLedSettingsCorrected = true;
-  }
-  if (statusLedSettingsCorrected)
-    storageDirty(EE_GENERAL);
-#endif
-
 #if LCD_W == 128
   // Prevent GVARS to be off when imported or manually modified yaml
   // Since there is no way to have those back
