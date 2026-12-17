@@ -610,11 +610,11 @@ const static SetupLineDef statusLedSetupLines[] = {
                  [](int32_t value) {
                    g_eeGeneral.frontLedMode = value;
 #if defined(STATUS_LED_PWM)
-                   if (value == FRONT_LED_MODE_DIM)
-                     g_eeGeneral.statusLedDim = STATUS_LED_BRIGHT_MAX -
-                                                STATUS_LED_BRIGHT_MAX / STATUS_LED_BRIGHT_STEPS;
-                   else if (value == FRONT_LED_MODE_OFF)
-                     g_eeGeneral.statusLedDim = STATUS_LED_BRIGHT_MAX;
+                   // Normal always starts at full brightness. Dim and Off are
+                   // presentation modes and must not overwrite the persisted
+                   // Normal-mode brightness value.
+                   if (value == FRONT_LED_MODE_NORMAL)
+                     g_eeGeneral.statusLedDim = 0;
 #endif
                    applyFrontLedModeNow();
 #if defined(STATUS_LED_PWM)

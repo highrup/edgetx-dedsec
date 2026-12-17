@@ -35,23 +35,31 @@ static uint32_t cfsEditColor;
 #if defined(PCBV12)
 static uint32_t applyFrontLedMode(uint32_t color)
 {
-  if (g_eeGeneral.frontLedMode == FRONT_LED_MODE_NORMAL)
-    return color;
-
   if (g_eeGeneral.frontLedMode == FRONT_LED_MODE_OFF)
     return 0;
 
-  // Preserve the configured hue while reducing its brightest channel to the
-  // lowest reliably visible level.
-  constexpr uint8_t dimLevel = 10;
+  // Preserve the configured hue while applying the same brightness setting
+  // used by the status LED. Dim remains fixed at the lowest reliably visible
+  // level; Normal follows the Status LED brightness slider.
   uint8_t red = (color >> 16) & 0xFF;
   uint8_t green = (color >> 8) & 0xFF;
   uint8_t blue = color & 0xFF;
   uint8_t peak = std::max(red, std::max(green, blue));
   if (peak == 0) return 0;
-  red = ((uint16_t)red * dimLevel + peak / 2) / peak;
-  green = ((uint16_t)green * dimLevel + peak / 2) / peak;
-  blue = ((uint16_t)blue * dimLevel + peak / 2) / peak;
+
+  uint8_t level;
+  if (g_eeGeneral.frontLedMode == FRONT_LED_MODE_DIM) {
+    level = 10;
+  } else {
+    uint8_t brightness = STATUS_LED_BRIGHT_MAX -
+        std::min<int>(g_eeGeneral.statusLedDim, STATUS_LED_BRIGHT_MAX);
+    level = ((uint16_t)peak * brightness + STATUS_LED_BRIGHT_MAX / 2) /
+            STATUS_LED_BRIGHT_MAX;
+  }
+
+  red = ((uint16_t)red * level + peak / 2) / peak;
+  green = ((uint16_t)green * level + peak / 2) / peak;
+  blue = ((uint16_t)blue * level + peak / 2) / peak;
   return ((uint32_t)red << 16) | ((uint32_t)green << 8) | blue;
 }
 #endif
