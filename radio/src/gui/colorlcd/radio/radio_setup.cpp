@@ -609,6 +609,13 @@ const static SetupLineDef statusLedSetupLines[] = {
                  GET_DEFAULT(g_eeGeneral.frontLedMode),
                  [](int32_t value) {
                    g_eeGeneral.frontLedMode = value;
+#if defined(STATUS_LED_PWM)
+                   if (value == FRONT_LED_MODE_DIM)
+                     g_eeGeneral.statusLedDim = STATUS_LED_BRIGHT_MAX -
+                                                STATUS_LED_BRIGHT_MAX / STATUS_LED_BRIGHT_STEPS;
+                   else if (value == FRONT_LED_MODE_OFF)
+                     g_eeGeneral.statusLedDim = STATUS_LED_BRIGHT_MAX;
+#endif
                    applyFrontLedModeNow();
 #if defined(STATUS_LED_PWM)
                    if (statusLedBrightnessSlider) {
@@ -640,7 +647,6 @@ const static SetupLineDef statusLedSetupLines[] = {
                     if (g_eeGeneral.frontLedMode != FRONT_LED_MODE_NORMAL) return;
 #endif
                     g_eeGeneral.statusLedDim = STATUS_LED_BRIGHT_MAX - newValue * step;
-                    applyFrontLedModeNow();
                     SET_DIRTY();
                   });
 #if defined(PCBV12)
@@ -676,6 +682,7 @@ const static SetupLineDef statusLedSetupLines[] = {
                  GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_ERROR)),
                  [](int32_t newValue) {
                    setStatusLedPhaseColor(STATUS_LED_PHASE_ERROR, newValue);
+                   checkStatusLed();
                    SET_DIRTY();
                  });
       choice->setAvailableHandler(statusLedColorAvailable);
@@ -696,6 +703,7 @@ const static SetupLineDef statusLedSetupLines[] = {
                  GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_READY)),
                  [](int32_t newValue) {
                    setStatusLedPhaseColor(STATUS_LED_PHASE_READY, newValue);
+                   checkStatusLed();
                    SET_DIRTY();
                  });
       choice->setAvailableHandler(statusLedColorAvailable);
@@ -716,6 +724,7 @@ const static SetupLineDef statusLedSetupLines[] = {
                  GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_EMIT)),
                  [](int32_t newValue) {
                    setStatusLedPhaseColor(STATUS_LED_PHASE_EMIT, newValue);
+                   checkStatusLed();
                    SET_DIRTY();
                  });
       choice->setAvailableHandler(statusLedColorAvailable);
