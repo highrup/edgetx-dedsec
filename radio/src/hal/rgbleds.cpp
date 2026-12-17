@@ -168,6 +168,15 @@ bool getFSLedState(uint8_t index) {
 void applyFrontLedModeNow()
 {
 #if defined(PCBV12) && defined(FUNCTION_SWITCHES_RGB_LEDS)
+  if (g_eeGeneral.frontLedMode == FRONT_LED_MODE_OFF) {
+    requiredStatusLedBright = 0;
+  } else if (g_eeGeneral.frontLedMode == FRONT_LED_MODE_DIM) {
+    requiredStatusLedBright = STATUS_LED_BRIGHT_MAX / STATUS_LED_BRIGHT_STEPS;
+  } else {
+    requiredStatusLedBright = STATUS_LED_BRIGHT_MAX -
+        std::min<int>(g_eeGeneral.statusLedDim, STATUS_LED_BRIGHT_MAX);
+  }
+  checkStatusLed();
   evalFunctionSwitches();
 #endif
 }

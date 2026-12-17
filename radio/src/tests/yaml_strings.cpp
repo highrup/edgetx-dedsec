@@ -160,24 +160,26 @@ class YamlStringTest : public EdgeTxTest
 #if defined(PCBV12)
 TEST_F(YamlStringTest, V12StatusLedSettingsRoundTrip)
 {
-  g_eeGeneral.statusLedError = STATUS_LED_COLOR_WHITE;
-  g_eeGeneral.statusLedReady = STATUS_LED_COLOR_OFF;
-  g_eeGeneral.statusLedEmit = STATUS_LED_COLOR_GREEN;
+  g_eeGeneral.statusLedColorExt = 0;
+  setStatusLedPhaseColor(STATUS_LED_PHASE_ERROR, STATUS_LED_COLOR_WHITE);
+  setStatusLedPhaseColor(STATUS_LED_PHASE_READY, STATUS_LED_COLOR_OFF);
+  setStatusLedPhaseColor(STATUS_LED_PHASE_EMIT, STATUS_LED_COLOR_GREEN);
   g_eeGeneral.frontLedMode = FRONT_LED_MODE_DIM;
   g_eeGeneral.statusLedDim = 37;
 
   auto yaml = writeRadio();
 
-  g_eeGeneral.statusLedError = STATUS_LED_COLOR_RED;
-  g_eeGeneral.statusLedReady = STATUS_LED_COLOR_RED;
-  g_eeGeneral.statusLedEmit = STATUS_LED_COLOR_RED;
+  g_eeGeneral.statusLedColorExt = 0;
+  setStatusLedPhaseColor(STATUS_LED_PHASE_ERROR, STATUS_LED_COLOR_RED);
+  setStatusLedPhaseColor(STATUS_LED_PHASE_READY, STATUS_LED_COLOR_RED);
+  setStatusLedPhaseColor(STATUS_LED_PHASE_EMIT, STATUS_LED_COLOR_RED);
   g_eeGeneral.frontLedMode = FRONT_LED_MODE_NORMAL;
   g_eeGeneral.statusLedDim = 0;
   readRadio(yaml);
 
-  EXPECT_EQ(STATUS_LED_COLOR_WHITE, g_eeGeneral.statusLedError);
-  EXPECT_EQ(STATUS_LED_COLOR_OFF, g_eeGeneral.statusLedReady);
-  EXPECT_EQ(STATUS_LED_COLOR_GREEN, g_eeGeneral.statusLedEmit);
+  EXPECT_EQ(STATUS_LED_COLOR_WHITE, statusLedPhaseColor(STATUS_LED_PHASE_ERROR));
+  EXPECT_EQ(STATUS_LED_COLOR_OFF, statusLedPhaseColor(STATUS_LED_PHASE_READY));
+  EXPECT_EQ(STATUS_LED_COLOR_GREEN, statusLedPhaseColor(STATUS_LED_PHASE_EMIT));
   EXPECT_EQ(FRONT_LED_MODE_DIM, g_eeGeneral.frontLedMode);
   EXPECT_EQ(37, g_eeGeneral.statusLedDim);
 }
