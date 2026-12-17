@@ -596,7 +596,7 @@ const static SetupLineDef backlightSetupLines[] = {
 #if defined(STATUS_LED_COLORS)
 #if defined(PCBV12)
 static const char* const dedsecStatusLedColors[] = {
-    "Red", "Green", "Blue", "White", "Off"};
+    "Red", "White", "Off"};
 static Slider* statusLedBrightnessSlider = nullptr;
 #endif
 const static SetupLineDef statusLedSetupLines[] = {
@@ -674,14 +674,17 @@ const static SetupLineDef statusLedSetupLines[] = {
       auto choice = new Choice(parent, {x, y, 0, 0},
 #if defined(PCBV12)
                  dedsecStatusLedColors, STATUS_LED_COLOR_RED,
-                 STATUS_LED_COLOR_OFF,
+                 STATUS_LED_COLOR_BLUE,
 #else
                  STR_STATUS_LED_COLORS, STATUS_LED_COLOR_RED,
                  STATUS_LED_COLOR_BLUE,
 #endif
-                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_ERROR)),
+                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_ERROR) == STATUS_LED_COLOR_WHITE ? 2 :
+                             statusLedPhaseColor(STATUS_LED_PHASE_ERROR) == STATUS_LED_COLOR_OFF ? 3 : 1),
                  [](int32_t newValue) {
-                   setStatusLedPhaseColor(STATUS_LED_PHASE_ERROR, newValue);
+                   setStatusLedPhaseColor(STATUS_LED_PHASE_ERROR,
+                       newValue == 2 ? STATUS_LED_COLOR_WHITE :
+                       newValue == 3 ? STATUS_LED_COLOR_OFF : STATUS_LED_COLOR_RED);
                    checkStatusLed();
                    SET_DIRTY();
                  });
@@ -695,14 +698,17 @@ const static SetupLineDef statusLedSetupLines[] = {
       auto choice = new Choice(parent, {x, y, 0, 0},
 #if defined(PCBV12)
                  dedsecStatusLedColors, STATUS_LED_COLOR_RED,
-                 STATUS_LED_COLOR_OFF,
+                 STATUS_LED_COLOR_BLUE,
 #else
                  STR_STATUS_LED_COLORS, STATUS_LED_COLOR_RED,
                  STATUS_LED_COLOR_BLUE,
 #endif
-                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_READY)),
+                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_READY) == STATUS_LED_COLOR_WHITE ? 2 :
+                             statusLedPhaseColor(STATUS_LED_PHASE_READY) == STATUS_LED_COLOR_OFF ? 3 : 1),
                  [](int32_t newValue) {
-                   setStatusLedPhaseColor(STATUS_LED_PHASE_READY, newValue);
+                   setStatusLedPhaseColor(STATUS_LED_PHASE_READY,
+                       newValue == 2 ? STATUS_LED_COLOR_WHITE :
+                       newValue == 3 ? STATUS_LED_COLOR_OFF : STATUS_LED_COLOR_RED);
                    checkStatusLed();
                    SET_DIRTY();
                  });
@@ -716,14 +722,17 @@ const static SetupLineDef statusLedSetupLines[] = {
       auto choice = new Choice(parent, {x, y, 0, 0},
 #if defined(PCBV12)
                  dedsecStatusLedColors, STATUS_LED_COLOR_RED,
-                 STATUS_LED_COLOR_OFF,
+                 STATUS_LED_COLOR_BLUE,
 #else
                  STR_STATUS_LED_COLORS, STATUS_LED_COLOR_RED,
                  STATUS_LED_COLOR_BLUE,
 #endif
-                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_EMIT)),
+                 GET_DEFAULT(statusLedPhaseColor(STATUS_LED_PHASE_EMIT) == STATUS_LED_COLOR_WHITE ? 2 :
+                             statusLedPhaseColor(STATUS_LED_PHASE_EMIT) == STATUS_LED_COLOR_OFF ? 3 : 1),
                  [](int32_t newValue) {
-                   setStatusLedPhaseColor(STATUS_LED_PHASE_EMIT, newValue);
+                   setStatusLedPhaseColor(STATUS_LED_PHASE_EMIT,
+                       newValue == 2 ? STATUS_LED_COLOR_WHITE :
+                       newValue == 3 ? STATUS_LED_COLOR_OFF : STATUS_LED_COLOR_RED);
                    checkStatusLed();
                    SET_DIRTY();
                  });

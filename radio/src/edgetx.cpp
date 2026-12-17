@@ -683,6 +683,22 @@ bool statusLedColorAvailable(int color)
 
 uint8_t statusLedPhaseColor(uint8_t phase)
 {
+#if defined(PCBV12)
+  uint8_t stored;
+  switch (phase) {
+    case STATUS_LED_PHASE_ERROR: stored = g_eeGeneral.statusLedError; break;
+    case STATUS_LED_PHASE_EMIT:  stored = g_eeGeneral.statusLedEmit; break;
+    default:                     stored = g_eeGeneral.statusLedReady; break;
+  }
+
+  // V12 keeps the original two-bit fields and uses their three saved values
+  // as Red, White and Off. Default is Red for errors and White otherwise.
+  if (stored == 2) return STATUS_LED_COLOR_WHITE;
+  if (stored == 3) return STATUS_LED_COLOR_OFF;
+  if (stored == 1 || phase == STATUS_LED_PHASE_ERROR)
+    return STATUS_LED_COLOR_RED;
+  return STATUS_LED_COLOR_WHITE;
+#else
   // the stored choice, else the phase default, else whatever the radio has
   static const uint8_t fallback[][3] = {
     {STATUS_LED_COLOR_RED, STATUS_LED_COLOR_BLUE, STATUS_LED_COLOR_GREEN},
@@ -692,44 +708,28 @@ uint8_t statusLedPhaseColor(uint8_t phase)
 
   uint8_t color, row;
   switch (phase) {
-#if defined(PCBV12)
-    case STATUS_LED_PHASE_ERROR: color = g_eeGeneral.statusLedError | (((g_eeGeneral.statusLedColorExt >> 0) & 1) << 2); row = 0; break;
-    case STATUS_LED_PHASE_EMIT:  color = g_eeGeneral.statusLedEmit | (((g_eeGeneral.statusLedColorExt >> 2) & 1) << 2);  row = 2; break;
-    default:                     color = g_eeGeneral.statusLedReady | (((g_eeGeneral.statusLedColorExt >> 1) & 1) << 2); row = 1; break;
-#else
     case STATUS_LED_PHASE_ERROR: color = g_eeGeneral.statusLedError; row = 0; break;
     case STATUS_LED_PHASE_EMIT:  color = g_eeGeneral.statusLedEmit;  row = 2; break;
     default:                     color = g_eeGeneral.statusLedReady; row = 1; break;
-#endif
   }
 
   if (statusLedColorAvailable(color)) return color;
   for (auto c : fallback[row])
     if (statusLedColorAvailable(c)) return c;
   return STATUS_LED_COLOR_RED;
+#endif
 }
 
 void setStatusLedPhaseColor(uint8_t phase, uint8_t color)
 {
 #if defined(PCBV12)
-  uint8_t extBit;
+  uint8_t stored = color == STATUS_LED_COLOR_WHITE ? 2 :
+                   color == STATUS_LED_COLOR_OFF ? 3 : 1;
   switch (phase) {
-    case STATUS_LED_PHASE_ERROR:
-      g_eeGeneral.statusLedError = color & 3;
-      extBit = 0;
-      break;
-    case STATUS_LED_PHASE_EMIT:
-      g_eeGeneral.statusLedEmit = color & 3;
-      extBit = 2;
-      break;
-    default:
-      g_eeGeneral.statusLedReady = color & 3;
-      extBit = 1;
-      break;
+    case STATUS_LED_PHASE_ERROR: g_eeGeneral.statusLedError = stored; break;
+    case STATUS_LED_PHASE_EMIT:  g_eeGeneral.statusLedEmit = stored; break;
+    default:                     g_eeGeneral.statusLedReady = stored; break;
   }
-  g_eeGeneral.statusLedColorExt =
-      (g_eeGeneral.statusLedColorExt & ~(1 << extBit)) |
-      (((color >> 2) & 1) << extBit);
 #else
   switch (phase) {
     case STATUS_LED_PHASE_ERROR: g_eeGeneral.statusLedError = color; break;
