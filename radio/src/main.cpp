@@ -68,15 +68,30 @@ static Menu* _usbMenu = nullptr;
 
 static Window* triggeredScreensaver = nullptr;
 static bool triggeredScreensaverSuppressed = false;
+static Window* mutedAnimation = nullptr;
+static bool mutedAnimationSuppressed = false;
 
-class TriggeredScreensaver : public Window
+static uint16_t countSdAnimationFrames(const char* folder)
+{
+  char path[64];
+  uint16_t count = 0;
+  while (count < 255) {
+    snprintf(path, sizeof(path), "%s/%u.png", folder, count + 1);
+    if (f_stat(path, nullptr) != FR_OK) break;
+    ++count;
+  }
+  return count;
+}
+
+class TriggeredSdAnimation : public Window
 {
  public:
-  static constexpr uint8_t FRAME_COUNT = 19;
   static constexpr tmr10ms_t FRAME_TIME = 15;
 
-  TriggeredScreensaver() :
-      Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H})
+  TriggeredSdAnimation(const char* folder, uint16_t frameCount,
+                       bool* suppressed) :
+      Window(MainWindow::instance(), {0, 0, LCD_W, LCD_H}),
+      folder(folder), frameCount(frameCount), suppressed(suppressed)
   {
     setWindowFlag(OPAQUE);
     pushLayer(false);
@@ -90,8 +105,9 @@ class TriggeredScreensaver : public Window
   void checkEvents() override
   {
     Window::checkEvents();
-    const uint8_t nextFrame =
-        ((get_tmr10ms() - startedAt) / FRAME_TIME) % FRAME_COUNT;
+    if (frameCount < 2) return;
+    const uint16_t nextFrame =
+        ((get_tmr10ms() - startedAt) / FRAME_TIME) % frameCount;
     if (nextFrame == frame) return;
     frame = nextFrame;
     showFrame(frame);
@@ -99,22 +115,24 @@ class TriggeredScreensaver : public Window
 
   void onCancel() override
   {
-    triggeredScreensaverSuppressed = true;
+    *suppressed = true;
     closeWindow();
   }
 
  private:
   void showFrame(uint8_t index)
   {
-    char path[48];
-    snprintf(path, sizeof(path), "/IMAGES/dedsec/screensaver/%u.png",
-             index + 1);
+    char path[64];
+    snprintf(path, sizeof(path), "%s/%u.png", folder, index + 1);
     if (f_stat(path, nullptr) == FR_OK) frameImage->setSource(path);
   }
 
+  const char* folder;
+  uint16_t frameCount;
+  bool* suppressed;
   StaticBitmap* frameImage = nullptr;
   tmr10ms_t startedAt = 0;
-  uint8_t frame = 0;
+  uint16_t frame = 0;
 };
 
 static void checkTriggeredScreensaver()
@@ -130,8 +148,37 @@ static void checkTriggeredScreensaver()
   }
 
   if (!triggeredScreensaver && !triggeredScreensaverSuppressed) {
-    triggeredScreensaver = new TriggeredScreensaver();
-    triggeredScreensaver->onClosing([]() { triggeredScreensaver = nullptr; });
+    constexpr const char* folder = "/IMAGES/dedsec/screensaver";
+    const uint16_t frameCount = countSdAnimationFrames(folder);
+    if (frameCount > 0) {
+      triggeredScreensaver = new TriggeredSdAnimation(
+          folder, frameCount, &triggeredScreensaverSuppressed);
+      triggeredScreensaver->onClosing(
+          []() { triggeredScreensaver = nullptr; });
+    }
+  }
+}
+
+static void checkMutedAnimation()
+{
+  const bool active =
+      g_eeGeneral.volumeSrc != MIXSRC_NONE && mixerTaskRunning() &&
+      requiredSpeakerVolume == 0;
+
+  if (!active) {
+    mutedAnimationSuppressed = false;
+    if (mutedAnimation) mutedAnimation->closeWindow();
+    return;
+  }
+
+  if (!mutedAnimation && !mutedAnimationSuppressed) {
+    constexpr const char* folder = "/IMAGES/dedsec/muted";
+    const uint16_t frameCount = countSdAnimationFrames(folder);
+    if (frameCount > 0) {
+      mutedAnimation = new TriggeredSdAnimation(
+          folder, frameCount, &mutedAnimationSuppressed);
+      mutedAnimation->onClosing([]() { mutedAnimation = nullptr; });
+    }
   }
 }
 
@@ -751,6 +798,7 @@ void perMain()
 
 #if defined(COLORLCD)
   checkTriggeredScreensaver();
+  checkMutedAnimation();
   MainWindow::instance()->run();
 #endif
 

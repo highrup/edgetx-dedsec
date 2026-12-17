@@ -795,9 +795,9 @@ class AttitudeWidget : public DedsecWindowWidget
 
     const coord_t skullY =
         TITLE_HEIGHT + (height() - TITLE_HEIGHT - SKULL_H) / 2;
-    leftSkull = new StaticIcon(this, SKULL_X_INSET, skullY, ICON_SKULL_OPEN,
+    leftSkull = new StaticIcon(this, SKULL_LEFT_X_INSET, skullY, ICON_SKULL_OPEN,
                                COLOR_THEME_PRIMARY2_INDEX);
-    rightSkull = new StaticIcon(this, width() - SKULL_X_INSET - SKULL_W,
+    rightSkull = new StaticIcon(this, width() - SKULL_RIGHT_X_INSET - SKULL_W,
                                 skullY, ICON_SKULL_CLOSE,
                                 COLOR_THEME_PRIMARY2_INDEX);
   }
@@ -827,7 +827,8 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
   static LAYOUT_VAL_SCALED(LADDER_GAP, 12)
   static LAYOUT_VAL_SCALED(RETICLE_W, 27)
-  static LAYOUT_VAL_SCALED(SKULL_X_INSET, 20)
+  static LAYOUT_VAL_SCALED(SKULL_LEFT_X_INSET, 10)
+  static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
   static LAYOUT_VAL_SCALED(SKULL_W, 40)
   static LAYOUT_VAL_SCALED(SKULL_H, 45)
 };
