@@ -59,7 +59,7 @@ ChannelBar::ChannelBar(Window* parent, const rect_t& rect, uint8_t channel,
   divPoints[0] = {(lv_coord_t)(width() / 2), 0};
   divPoints[1] = {(lv_coord_t)(width() / 2), (lv_coord_t)height()};
 
-  lv_obj_t* divLine = lv_line_create(lvobj);
+  divLine = lv_line_create(lvobj);
   etx_obj_add_style(divLine, styles->div_line, LV_PART_MAIN);
   lv_line_set_points(divLine, divPoints, 2);
 
@@ -113,6 +113,7 @@ void ChannelBar::setColors(LcdColorIndex background, LcdColorIndex fill,
   etx_solid_bg(lvobj, background);
   etx_solid_bg(bar, fill);
   etx_txt_color(valText, text);
+  lv_obj_set_style_line_color(divLine, makeLvColor(COLOR(text)), LV_PART_MAIN);
 }
 
 //-----------------------------------------------------------------------------
@@ -123,9 +124,9 @@ MixerChannelBar::MixerChannelBar(Window* parent, const rect_t& rect,
         parent, rect, channel, [=] { return ex_chans[channel]; },
         COLOR_THEME_FOCUS_INDEX)
 {
-  // Match the final-output bar directly above this pre-limit mixer bar.
-  setColors(COLOR_THEME_PRIMARY2_INDEX, COLOR_THEME_PRIMARY1_INDEX,
-            COLOR_THEME_PRIMARY1_INDEX);
+  // Invert the pre-limit mixer bar so it remains distinct from the final
+  // output while preserving the same live-value behavior.
+  setColors(COLOR_WHITE_INDEX, COLOR_BLACK_INDEX, COLOR_BLACK_INDEX);
 }
 
 //-----------------------------------------------------------------------------

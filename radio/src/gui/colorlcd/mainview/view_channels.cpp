@@ -58,9 +58,6 @@ class ChannelsViewFooter : public Window
     w = new Window(this, {x + PAD_MEDIUM, boxY, LEG_COLORBOX + PAD_TINY, LEG_COLORBOX + PAD_TINY});
     w->setWindowFlag(NO_FOCUS);
     etx_solid_bg(w->getLvObj(), COLOR_WHITE_INDEX);
-    w = new Window(w, {1, 1, LEG_COLORBOX, LEG_COLORBOX});
-    w->setWindowFlag(NO_FOCUS);
-    etx_solid_bg(w->getLvObj(), COLOR_BLACK_INDEX);
 
     new StaticText(this, {x + LEG_COLORBOX + PAD_MEDIUM + PAD_SMALL, textY, LV_SIZE_CONTENT, TXT_H},
                    STR_MONITOR_MIXER_DESC, COLOR_WHITE_INDEX);

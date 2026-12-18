@@ -51,6 +51,7 @@ class ChannelBar : public Window
   std::function<int16_t()> getValue;
   lv_obj_t* valText = nullptr;
   lv_point_t divPoints[2];
+  lv_obj_t* divLine = nullptr;
   lv_obj_t* bar = nullptr;
 
   void checkEvents() override;
