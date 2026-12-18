@@ -1051,7 +1051,7 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     auto widgetData = getPersistentData();
     static const char* modeNames[] = {
-        "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]", "[ VISIBLE ]",
+        "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]", "[ SPOTLIGHT ]",
         "[ ANGLE ]", "[ HORIZON ]"};
     static const uint8_t modeOptionIndexes[] = {5, 6, 7, 10, 9, 8};
     const char* activeMode = nullptr;
