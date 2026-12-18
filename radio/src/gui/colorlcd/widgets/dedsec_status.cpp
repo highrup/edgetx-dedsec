@@ -235,7 +235,8 @@ class SystemStatusWidget : public DedsecWindowWidget
     const bool telemetry = TELEMETRY_STREAMING();
     const bool armed = armSource > MIXSRC_NONE && getValue(armSource) > 0;
     const bool gps = gpsSourceHasFix(gpsSource);
-    const bool buzzer = telemetry && sourceIsFresh(buzzerSource);
+    const bool buzzer =
+        buzzerSource > MIXSRC_NONE && getValue(buzzerSource) > 0;
 
     armedLabel->setText(armed ? "[ ARMED ]" : "  ARMED  ");
     telemetryLabel->setText(telemetry ? "[ TELEMETRY ]" : "  TELEMETRY  ");
