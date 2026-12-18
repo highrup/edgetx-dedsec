@@ -1071,11 +1071,21 @@ class GimbalControlWidget : public DedsecWindowWidget
   {
     if (!loaded || deleted() || !markers[0] || !markers[1]) return;
 
+    auto widgetData = getPersistentData();
+    const mixsrc_t pitModeSource =
+        widgetData->options[11].value.unsignedValue;
+    const bool pitModeActive =
+        pitModeSource != MIXSRC_NONE && getValue(pitModeSource) > 0;
+
     if (recordBadge && recordLabel) {
-      const bool recording = TELEMETRY_STREAMING();
+      const bool recording = !pitModeActive && TELEMETRY_STREAMING();
       const uint32_t now = get_tmr10ms();
-      const coord_t recordWidth = recording ? 66 : 36;
-      if (recording) {
+      const char* recordTextValue = nullptr;
+      if (pitModeActive) {
+        recordTextValue = "rec: corrupted";
+        telemetryStart10ms = now;
+        telemetryWasStreaming = false;
+      } else if (recording) {
         if (!telemetryWasStreaming) telemetryStart10ms = now;
         const uint32_t elapsedSeconds = (now - telemetryStart10ms) / 100;
         const uint32_t minutes = elapsedSeconds / 60;
@@ -1086,18 +1096,25 @@ class GimbalControlWidget : public DedsecWindowWidget
         recordLabel->setText(recordText);
       } else {
         telemetryStart10ms = now;
-        recordLabel->setText("play >");
+        recordTextValue = "play >";
       }
+      if (recordTextValue) recordLabel->setText(recordTextValue);
       telemetryWasStreaming = recording;
+      const coord_t recordWidth =
+          pitModeActive ? getTextWidth("rec: corrupted", 0, FONT(XS)) + 8
+                        : (recording ? 66 : 36);
       lv_obj_set_width(recordBadge->getLvObj(), recordWidth);
       lv_obj_set_width(recordLabel->getLvObj(), recordWidth);
     }
     if (monitorBadge && monitorLabel) {
-      auto widgetData = getPersistentData();
       const bool digital =
           widgetData->options[4].value.unsignedValue == 2;
-      const coord_t monitorWidth = digital ? 84 : 78;
-      monitorLabel->setText(digital ? "fpv > digital" : "fpv > analog");
+      const char* monitorText =
+          pitModeActive ? "fpv > error"
+                        : (digital ? "fpv > digital" : "fpv > analog");
+      const coord_t monitorWidth =
+          getTextWidth(monitorText, 0, FONT(XS)) + 8;
+      monitorLabel->setText(monitorText);
       lv_obj_set_x(monitorBadge->getLvObj(),
                    width() - PAD_SMALL - monitorWidth);
       lv_obj_set_width(monitorBadge->getLvObj(), monitorWidth);
@@ -1110,24 +1127,28 @@ class GimbalControlWidget : public DedsecWindowWidget
     static const EdgeTxIcon pilotFrames[] = {
         ICON_DRONE_PILOT_1, ICON_DRONE_PILOT_2, ICON_DRONE_PILOT_3,
         ICON_DRONE_PILOT_4, ICON_DRONE_PILOT_5};
-    const EdgeTxIcon pilotFrame = pilotFrames[frameIndex];
+    static const EdgeTxIcon disconnectFrames[] = {
+        ICON_DRONE_DISCONNECT_1, ICON_DRONE_DISCONNECT_2,
+        ICON_DRONE_DISCONNECT_3, ICON_DRONE_DISCONNECT_4,
+        ICON_DRONE_DISCONNECT_5};
+    const EdgeTxIcon pilotFrame =
+        pitModeActive ? disconnectFrames[frameIndex] : pilotFrames[frameIndex];
     if (pilotBackground) pilotBackground->setIcon(pilotFrame);
 
-    auto widgetData = getPersistentData();
     static const char* modeNames[] = {
         "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]", "[ SPOTLIGHT ]",
         "[ ANGLE ]", "[ HORIZON ]"};
     static const uint8_t modeOptionIndexes[] = {5, 6, 7, 10, 9, 8};
-    const char* activeMode = nullptr;
+    const char* activeMode = pitModeActive ? "[ TRANSMISSION LOST ]" : nullptr;
     char customAngleMode[40] = {};
-    for (uint8_t i = 0; i < 6; ++i) {
+    for (uint8_t i = 0; !pitModeActive && i < 6; ++i) {
       const mixsrc_t source =
           widgetData->options[modeOptionIndexes[i]].value.unsignedValue;
       if (source != MIXSRC_NONE && getValue(source) > 0) {
         if (i == 4 &&
-            !widgetData->options[11].value.stringValue.empty()) {
+            !widgetData->options[12].value.stringValue.empty()) {
           snprintf(customAngleMode, sizeof(customAngleMode), "[ %s ]",
-                   widgetData->options[11].value.stringValue.c_str());
+                   widgetData->options[12].value.stringValue.c_str());
           activeMode = customAngleMode;
         } else {
           activeMode = modeNames[i];
@@ -1438,6 +1459,7 @@ const WidgetOption GimbalControlWidget::options[] = {
     {"Horizon source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"LED source", WidgetOption::Source, MIXSRC_NONE},
+    {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle label", WidgetOption::String, WIDGET_OPTION_VALUE_STRING("")},
     {nullptr, WidgetOption::Bool}};
 
