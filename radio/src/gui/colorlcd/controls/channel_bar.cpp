@@ -115,6 +115,11 @@ MixerChannelBar::MixerChannelBar(Window* parent, const rect_t& rect,
         parent, rect, channel, [=] { return ex_chans[channel]; },
         COLOR_THEME_FOCUS_INDEX)
 {
+  // Mixer monitors use the DedSec black/white treatment.  The previous
+  // theme colors made the live fill indistinguishable from its background.
+  etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
+  etx_solid_bg(bar, COLOR_WHITE_INDEX);
+  etx_txt_color(valText, COLOR_WHITE_INDEX);
 }
 
 //-----------------------------------------------------------------------------

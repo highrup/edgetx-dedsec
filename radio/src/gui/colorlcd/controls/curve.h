@@ -36,6 +36,7 @@ class CurveRenderer
   ~CurveRenderer();
 
   void update();
+  void setColor(lv_color_t color);
 
  protected:
   // Drawing rectangle position & size
@@ -44,6 +45,7 @@ class CurveRenderer
   lv_point_t bgPoints[17];
   lv_point_t* lnPoints = nullptr;
   lv_obj_t* ptLine = nullptr;
+  lv_obj_t* graphLines[7] = {};
 
   coord_t getPointY(int y) const;
 };

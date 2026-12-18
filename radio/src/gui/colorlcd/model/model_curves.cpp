@@ -35,6 +35,8 @@ class CurveButton : public Button
       Button(parent, rect), index(index)
   {
     padAll(PAD_ZERO);
+    etx_solid_bg(lvobj, COLOR_BLACK_INDEX);
+    etx_solid_bg(lvobj, COLOR_WHITE_INDEX, LV_PART_MAIN | LV_STATE_FOCUSED);
 
     // Title
     char buf[32];
@@ -44,11 +46,11 @@ class CurveButton : public Button
       strAppend(s, g_model.curves[index].name, LEN_CURVE_NAME);
     }
     title = new StaticText(this, {0, 0, lv_pct(100), EdgeTxStyles::STD_FONT_HEIGHT}, buf,
-                           COLOR_THEME_SECONDARY1_INDEX, CENTERED | FONT(BOLD));
-    etx_txt_color(title->getLvObj(), COLOR_THEME_PRIMARY2_INDEX,
+                           COLOR_WHITE_INDEX, CENTERED | FONT(BOLD));
+    etx_txt_color(title->getLvObj(), COLOR_BLACK_INDEX,
                   LV_PART_MAIN | LV_STATE_USER_1);
-    etx_solid_bg(title->getLvObj(), COLOR_THEME_SECONDARY2_INDEX);
-    etx_solid_bg(title->getLvObj(), COLOR_THEME_FOCUS_INDEX,
+    etx_solid_bg(title->getLvObj(), COLOR_BLACK_INDEX);
+    etx_solid_bg(title->getLvObj(), COLOR_WHITE_INDEX,
                  LV_PART_MAIN | LV_STATE_USER_1);
 
     // Preview
@@ -62,8 +64,10 @@ class CurveButton : public Button
     CurveHeader &curve = g_model.curves[index];
     snprintf(buf, 32, "%s %d %s", STR_CURVE_TYPES[curve.type], 5 + curve.points,
              STR_PTS);
-    new StaticText(this, {0, height() - EdgeTxStyles::STD_FONT_HEIGHT - PAD_MEDIUM, LV_PCT(100), EdgeTxStyles::STD_FONT_HEIGHT}, buf,
-                   COLOR_THEME_SECONDARY1_INDEX, CENTERED | FONT(BOLD));
+    info = new StaticText(this, {0, height() - EdgeTxStyles::STD_FONT_HEIGHT - PAD_MEDIUM, LV_PCT(100), EdgeTxStyles::STD_FONT_HEIGHT}, buf,
+                          COLOR_WHITE_INDEX, CENTERED | FONT(BOLD));
+    etx_txt_color(info->getLvObj(), COLOR_BLACK_INDEX,
+                  LV_PART_MAIN | LV_STATE_USER_1);
   }
 
   void update() { preview->update(); }
@@ -76,13 +80,18 @@ class CurveButton : public Button
   uint8_t index;
   StaticText *title;
   CurveRenderer *preview;
+  StaticText *info;
 
   void checkEvents() override
   {
     if (hasFocus()) {
       lv_obj_add_state(title->getLvObj(), LV_STATE_USER_1);
+      lv_obj_add_state(info->getLvObj(), LV_STATE_USER_1);
+      preview->setColor(lv_color_black());
     } else {
       lv_obj_clear_state(title->getLvObj(), LV_STATE_USER_1);
+      lv_obj_clear_state(info->getLvObj(), LV_STATE_USER_1);
+      preview->setColor(lv_color_white());
     }
   }
 };

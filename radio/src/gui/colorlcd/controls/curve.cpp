@@ -39,20 +39,27 @@ CurveRenderer::CurveRenderer(Window* parent, const rect_t& rect,
   dh = rect.h;
 
   lv_obj_t* bgBox = lv_line_create(parent->getLvObj());
+  graphLines[0] = bgBox;
   etx_obj_add_style(bgBox, styles->graph_border, LV_PART_MAIN);
 
   lv_obj_t* axis1 = lv_line_create(parent->getLvObj());
+  graphLines[1] = axis1;
   etx_obj_add_style(axis1, styles->graph_border, LV_PART_MAIN);
   lv_obj_t* axis2 = lv_line_create(parent->getLvObj());
+  graphLines[2] = axis2;
   etx_obj_add_style(axis2, styles->graph_border, LV_PART_MAIN);
 
   lv_obj_t* extra1 = lv_line_create(parent->getLvObj());
+  graphLines[3] = extra1;
   etx_obj_add_style(extra1, styles->graph_dashed, LV_PART_MAIN);
   lv_obj_t* extra2 = lv_line_create(parent->getLvObj());
+  graphLines[4] = extra2;
   etx_obj_add_style(extra2, styles->graph_dashed, LV_PART_MAIN);
   lv_obj_t* extra3 = lv_line_create(parent->getLvObj());
+  graphLines[5] = extra3;
   etx_obj_add_style(extra3, styles->graph_dashed, LV_PART_MAIN);
   lv_obj_t* extra4 = lv_line_create(parent->getLvObj());
+  graphLines[6] = extra4;
   etx_obj_add_style(extra4, styles->graph_dashed, LV_PART_MAIN);
 
   // Outer box
@@ -111,6 +118,14 @@ void CurveRenderer::update()
   }
 
   lv_line_set_points(ptLine, lnPoints, dw);
+}
+
+void CurveRenderer::setColor(lv_color_t color)
+{
+  for (auto* line : graphLines) {
+    lv_obj_set_style_line_color(line, color, LV_PART_MAIN);
+  }
+  lv_obj_set_style_line_color(ptLine, color, LV_PART_MAIN);
 }
 
 coord_t CurveRenderer::getPointY(int y) const
