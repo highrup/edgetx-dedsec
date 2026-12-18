@@ -35,6 +35,11 @@ class ChannelBar : public Window
 
   void setColors(LcdColorIndex background, LcdColorIndex fill,
                  LcdColorIndex text);
+  void setValueTextReversed(bool reversed)
+  {
+    reverseValueText = reversed;
+    value = -10000;
+  }
 
   static LAYOUT_VAL_SCALED(BAR_HEIGHT, 13)
 
@@ -47,6 +52,7 @@ class ChannelBar : public Window
   uint8_t channel = 0;
   int16_t value = -10000;
   bool extendedLimits = false;
+  bool reverseValueText = false;
   std::string valStr;
   std::function<int16_t()> getValue;
   lv_obj_t* valText = nullptr;

@@ -87,7 +87,7 @@ void ChannelBar::checkEvents()
       valStr = s;
       lv_label_set_text(valText, s.c_str());
 
-      if (s[0] == '-')
+      if ((s[0] == '-') != reverseValueText)
         lv_obj_clear_state(valText, LV_STATE_USER_1);
       else
         lv_obj_add_state(valText, LV_STATE_USER_1);
@@ -124,9 +124,6 @@ MixerChannelBar::MixerChannelBar(Window* parent, const rect_t& rect,
         parent, rect, channel, [=] { return ex_chans[channel]; },
         COLOR_THEME_FOCUS_INDEX)
 {
-  // Invert the pre-limit mixer bar so it remains distinct from the final
-  // output while preserving the same live-value behavior.
-  setColors(COLOR_WHITE_INDEX, COLOR_BLACK_INDEX, COLOR_BLACK_INDEX);
 }
 
 //-----------------------------------------------------------------------------
@@ -264,10 +261,14 @@ ComboChannelBar::ComboChannelBar(Window* parent, const rect_t& rect,
       this, {PAD_TINY + invMask->width, ChannelBar::BAR_HEIGHT + PAD_TINY, barW, ChannelBar::BAR_HEIGHT},
       channel, isInHeader);
 
-  new MixerChannelBar(
+  auto mixerChannelBar = new MixerChannelBar(
       this,
       {PAD_TINY + invMask->width, (2 * ChannelBar::BAR_HEIGHT) + PAD_TINY + 1, barW, ChannelBar::BAR_HEIGHT},
       channel);
+  mixerChannelBar->setColors(COLOR_THEME_PRIMARY1_INDEX,
+                             COLOR_THEME_PRIMARY2_INDEX,
+                             COLOR_THEME_PRIMARY2_INDEX);
+  mixerChannelBar->setValueTextReversed(true);
 
   // Channel number
   char chanString[10];
