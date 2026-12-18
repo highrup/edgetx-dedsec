@@ -94,10 +94,11 @@ void ChannelBar::checkEvents()
 
       const int lim = (g_model.extendedLimits ? (1024 * LIMIT_EXT_PERCENT / 100) : 1024);
       int chanVal = limit<int>(-lim, value, lim);
+      int fillValue = reverseFillDirection ? -chanVal : chanVal;
 
       uint16_t size = divRoundClosest(abs(chanVal) * width(), lim * 2);
 
-      int16_t x = width() / 2 - ((chanVal > 0) ? 0 : size);
+      int16_t x = width() / 2 - ((fillValue > 0) ? 0 : size);
 
       lv_obj_set_pos(bar, x, 0);
       lv_obj_set_size(bar, size, height());
@@ -269,6 +270,7 @@ ComboChannelBar::ComboChannelBar(Window* parent, const rect_t& rect,
                              COLOR_THEME_PRIMARY2_INDEX,
                              COLOR_THEME_PRIMARY2_INDEX);
   mixerChannelBar->setValueTextReversed(true);
+  mixerChannelBar->setFillDirectionReversed(true);
 
   // Channel number
   char chanString[10];

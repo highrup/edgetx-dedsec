@@ -40,6 +40,11 @@ class ChannelBar : public Window
     reverseValueText = reversed;
     value = -10000;
   }
+  void setFillDirectionReversed(bool reversed)
+  {
+    reverseFillDirection = reversed;
+    value = -10000;
+  }
 
   static LAYOUT_VAL_SCALED(BAR_HEIGHT, 13)
 
@@ -53,6 +58,7 @@ class ChannelBar : public Window
   int16_t value = -10000;
   bool extendedLimits = false;
   bool reverseValueText = false;
+  bool reverseFillDirection = false;
   std::string valStr;
   std::function<int16_t()> getValue;
   lv_obj_t* valText = nullptr;
