@@ -1073,7 +1073,7 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     auto widgetData = getPersistentData();
     const mixsrc_t pitModeSource =
-        widgetData->options[11].value.unsignedValue;
+        widgetData->options[12].value.unsignedValue;
     const bool pitModeActive =
         pitModeSource != MIXSRC_NONE && getValue(pitModeSource) > 0;
 
@@ -1146,9 +1146,9 @@ class GimbalControlWidget : public DedsecWindowWidget
           widgetData->options[modeOptionIndexes[i]].value.unsignedValue;
       if (source != MIXSRC_NONE && getValue(source) > 0) {
         if (i == 4 &&
-            !widgetData->options[12].value.stringValue.empty()) {
+            !widgetData->options[11].value.stringValue.empty()) {
           snprintf(customAngleMode, sizeof(customAngleMode), "[ %s ]",
-                   widgetData->options[12].value.stringValue.c_str());
+                   widgetData->options[11].value.stringValue.c_str());
           activeMode = customAngleMode;
         } else {
           activeMode = modeNames[i];
@@ -1459,8 +1459,8 @@ const WidgetOption GimbalControlWidget::options[] = {
     {"Horizon source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"LED source", WidgetOption::Source, MIXSRC_NONE},
-    {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle label", WidgetOption::String, WIDGET_OPTION_VALUE_STRING("")},
+    {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 template <class T>
