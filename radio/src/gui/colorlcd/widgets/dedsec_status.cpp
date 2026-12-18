@@ -718,6 +718,8 @@ class AttitudeWidget : public DedsecWindowWidget
     setScaleLabelPair(scaleLabels[0], scaleLabels[1], ladderPoints[1]);
     setScaleLabelPair(scaleLabels[2], scaleLabels[3], horizonPoints);
     setScaleLabelPair(scaleLabels[4], scaleLabels[5], ladderPoints[4]);
+    for (auto line : reticle)
+      if (line) lv_obj_move_foreground(line);
 
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
@@ -856,11 +858,12 @@ class AttitudeWidget : public DedsecWindowWidget
                                 const lv_point_t* points)
   {
     if (!left || !right) return;
-    const coord_t labelY = points[0].y - SCALE_FONT_H / 2;
+    const coord_t labelY = points[0].y - SCALE_FONT_H / 2 +
+                           SCALE_LABEL_Y_OFFSET;
     lv_obj_set_pos(left->getLvObj(), points[0].x - SCALE_LABEL_W - 3,
                    labelY);
     lv_obj_set_pos(right->getLvObj(), points[1].x + 3,
-                   points[1].y - SCALE_FONT_H / 2);
+                   points[1].y - SCALE_FONT_H / 2 + SCALE_LABEL_Y_OFFSET);
   }
 
   lv_obj_t* horizon = nullptr;
@@ -877,9 +880,9 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
-  static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 61)
+  static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 92)
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
-  static LAYOUT_VAL_SCALED(LADDER_GAP, 12)
+  static LAYOUT_VAL_SCALED(LADDER_GAP, 15)
   static LAYOUT_VAL_SCALED(RETICLE_W, 27)
   static LAYOUT_VAL_SCALED(SKULL_LEFT_X_INSET, 10)
   static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
@@ -888,6 +891,7 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(STATUS_BADGE_OFFSET, 16)
   static LAYOUT_VAL_SCALED(SCALE_LABEL_W, 18)
   static LAYOUT_VAL_SCALED(SCALE_FONT_H, 8)
+  static LAYOUT_VAL_SCALED(SCALE_LABEL_Y_OFFSET, 2)
 };
 
 const WidgetOption AttitudeWidget::options[] = {

@@ -223,6 +223,7 @@ void alert(const char * title, const char * msg, uint8_t sound);
 
   #define RAISE_ALERT(...)
   #define ALERT(...)
+  #define ALERT_DETAIL(...)
 
 #elif defined(COLORLCD)
 
@@ -232,6 +233,9 @@ bool confirmationDialog(const char *title, const char *msg, bool checkPwr = true
 
 void raiseAlert(const char *title, const char *msg, const char *info,
                 uint8_t sound);
+void raiseAlertWithDetail(const char *title, const char *msg,
+                          const char *detail, const char *info,
+                          uint8_t sound);
 
 inline void RAISE_ALERT(const char *title, const char *msg, const char *info,
                         uint8_t sound)
@@ -241,6 +245,11 @@ inline void RAISE_ALERT(const char *title, const char *msg, const char *info,
 inline void ALERT(const char *title, const char *msg, uint8_t sound)
 {
   raiseAlert(title, msg, STR_PRESS_ANY_KEY_TO_SKIP, sound);
+}
+inline void ALERT_DETAIL(const char *title, const char *msg,
+                         const char *detail, uint8_t sound)
+{
+  raiseAlertWithDetail(title, msg, detail, STR_PRESS_ANY_KEY_TO_SKIP, sound);
 }
 
 #else // !COLORLCD && GUI
@@ -254,6 +263,11 @@ inline void RAISE_ALERT(const char *title, const char *msg, const char *info,
 }
 
 inline void ALERT(const char *title, const char *msg, uint8_t sound)
+{
+  alert(title, msg, sound);
+}
+inline void ALERT_DETAIL(const char *title, const char *msg,
+                         const char *, uint8_t sound)
 {
   alert(title, msg, sound);
 }

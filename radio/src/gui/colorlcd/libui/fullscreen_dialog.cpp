@@ -182,11 +182,19 @@ void FullScreenDialog::setDetail(const char* text)
 void raiseAlert(const char* title, const char* msg, const char* action,
                 uint8_t sound)
 {
+  raiseAlertWithDetail(title, msg, nullptr, action, sound);
+}
+
+void raiseAlertWithDetail(const char* title, const char* msg,
+                          const char* detail, const char* action,
+                          uint8_t sound)
+{
   TRACE("raiseAlert('%s')", msg);
   AUDIO_ERROR_MESSAGE(sound);
   LED_ERROR_BEGIN();
   auto dialog = new FullScreenDialog(WARNING_TYPE_ALERT, title ? title : "",
                                      msg ? msg : "", action ? action : "");
+  if (detail) dialog->setDetail(detail);
   MainWindow::instance()->blockUntilClose(true, [=]() {
     return dialog->deleted();
   });

@@ -1073,7 +1073,11 @@ void checkAlarm() // added by Gohst
   }
 
   if (IS_SOUND_OFF()) {
-    ALERT(STR_ALARMSWARN, STR_ALARMSDISABLED, AU_ERROR);
+    ALERT_DETAIL(
+        STR_ALARMSWARN, STR_ALARMSDISABLED,
+        "oh so we're keeping me silent? i guess you're feeling stealthy "
+        "today\n-wr3nch </3",
+        AU_ERROR);
   }
 }
 
