@@ -241,7 +241,7 @@ class SystemStatusWidget : public DedsecWindowWidget
     armedLabel->setText(armed ? "[ ARMED ]" : "  ARMED  ");
     telemetryLabel->setText(telemetry ? "[ TELEMETRY ]" : "  TELEMETRY  ");
     connectedLabel->setText(telemetry ? "[ CONNECTED ]" : "  CONNECTED  ");
-    buzzerLabel->setText(buzzer ? "[ BUZZER ]" : "  BUZZER  ");
+    buzzerLabel->setText(buzzer ? "[ BEEPER ]" : "  BEEPER  ");
     gpsLabel->setText(gps ? "[ GPS ]" : "  GPS  ");
   }
 
@@ -288,7 +288,7 @@ class SystemStatusWidget : public DedsecWindowWidget
     buzzerLabel = new StaticText(
         this, {statusX, contentY + STATUS_ROW_HEIGHT * 3, statusW,
                STATUS_ROW_HEIGHT},
-        "  BUZZER  ", COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
+        "  BEEPER  ", COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
     gpsLabel = new StaticText(
         this, {statusX, contentY + STATUS_ROW_HEIGHT * 4, statusW,
                STATUS_ROW_HEIGHT},
@@ -315,7 +315,7 @@ const WidgetOption SystemStatusWidget::options[] = {
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
     {"Arm source", WidgetOption::Source, MIXSRC_FIRST_SWITCH},
     {"GPS source", WidgetOption::Source, MIXSRC_NONE},
-    {"Buzzer source", WidgetOption::Source, MIXSRC_NONE},
+    {"Beeper source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 class FlightLogWidget : public DedsecWindowWidget
