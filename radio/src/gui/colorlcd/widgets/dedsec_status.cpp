@@ -726,8 +726,10 @@ class AttitudeWidget : public DedsecWindowWidget
     const coord_t statusW = getTextWidth(statusText, 0, FONT(XS)) + 8;
     const coord_t reticleY = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2;
     const coord_t statusH = getFontHeight(FONT(XS));
+    const coord_t statusY =
+        reticleY - getFontHeight(FONT(XS)) - statusH / 2;
     lv_obj_set_pos(statusBadge->getLvObj(), (width() - statusW) / 2,
-                   reticleY - STATUS_BADGE_GAP - statusH);
+                   statusY);
     lv_obj_set_width(statusBadge->getLvObj(), statusW);
     lv_obj_set_height(statusBadge->getLvObj(), statusH);
     lv_obj_set_width(statusLabel->getLvObj(), statusW);
@@ -820,9 +822,10 @@ class AttitudeWidget : public DedsecWindowWidget
 
     const coord_t statusH = getFontHeight(FONT(XS));
     const coord_t statusW = getTextWidth("DISCONNECTED", 0, FONT(XS)) + 8;
+    const coord_t statusY = cy - getFontHeight(FONT(XS)) - statusH / 2;
     statusBadge = new Window(
         this, {(coord_t)((width() - statusW) / 2),
-               (coord_t)(cy - STATUS_BADGE_GAP - statusH), statusW, statusH});
+               statusY, statusW, statusH});
     statusBadge->setWindowFlag(NO_FOCUS | NO_CLICK);
     lv_obj_set_style_border_width(statusBadge->getLvObj(), 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(statusBadge->getLvObj(), 0, LV_PART_MAIN);
@@ -892,7 +895,6 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
   static LAYOUT_VAL_SCALED(SKULL_W, 40)
   static LAYOUT_VAL_SCALED(SKULL_H, 45)
-  static constexpr coord_t STATUS_BADGE_GAP = 2;
   static LAYOUT_VAL_SCALED(SCALE_LABEL_W, 18)
 };
 
