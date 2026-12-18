@@ -887,7 +887,7 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
-  static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 92)
+  static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 69)
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
   static LAYOUT_VAL_SCALED(LADDER_GAP, 15)
   static LAYOUT_VAL_SCALED(RETICLE_W, 27)
