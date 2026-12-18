@@ -718,9 +718,6 @@ class AttitudeWidget : public DedsecWindowWidget
     setScaleLabelPair(scaleLabels[0], scaleLabels[1], ladderPoints[1]);
     setScaleLabelPair(scaleLabels[2], scaleLabels[3], horizonPoints);
     setScaleLabelPair(scaleLabels[4], scaleLabels[5], ladderPoints[4]);
-    for (auto line : reticle)
-      if (line) lv_obj_move_foreground(line);
-
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
     rollLabel->setText(readout);
@@ -728,11 +725,16 @@ class AttitudeWidget : public DedsecWindowWidget
     statusLabel->setText(statusText);
     const coord_t statusW = getTextWidth(statusText, 0, FONT(XS)) + 8;
     const coord_t reticleY = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2;
+    const coord_t statusH = getFontHeight(FONT(XS));
     lv_obj_set_pos(statusBadge->getLvObj(), (width() - statusW) / 2,
-                   reticleY - STATUS_BADGE_OFFSET);
+                   reticleY - STATUS_BADGE_GAP - statusH);
     lv_obj_set_width(statusBadge->getLvObj(), statusW);
+    lv_obj_set_height(statusBadge->getLvObj(), statusH);
     lv_obj_set_width(statusLabel->getLvObj(), statusW);
+    lv_obj_set_height(statusLabel->getLvObj(), statusH);
     lv_obj_move_foreground(statusBadge->getLvObj());
+    for (auto line : reticle)
+      if (line) lv_obj_move_foreground(line);
     snprintf(readout, sizeof(readout), "P%+ld", (long)pitch);
     pitchLabel->setText(readout);
   }
@@ -816,13 +818,15 @@ class AttitudeWidget : public DedsecWindowWidget
                EdgeTxStyles::STD_FONT_HEIGHT},
         "P+0", COLOR_THEME_PRIMARY2_INDEX, FONT(XS) | RIGHT);
 
-    const coord_t statusH = 14;
+    const coord_t statusH = getFontHeight(FONT(XS));
     const coord_t statusW = getTextWidth("DISCONNECTED", 0, FONT(XS)) + 8;
     statusBadge = new Window(
         this, {(coord_t)((width() - statusW) / 2),
-               (coord_t)(cy - STATUS_BADGE_OFFSET), statusW, statusH});
+               (coord_t)(cy - STATUS_BADGE_GAP - statusH), statusW, statusH});
     statusBadge->setWindowFlag(NO_FOCUS | NO_CLICK);
     lv_obj_set_style_border_width(statusBadge->getLvObj(), 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(statusBadge->getLvObj(), 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(statusBadge->getLvObj(), 0, LV_PART_MAIN);
     etx_solid_bg(statusBadge->getLvObj(), COLOR_BLACK_INDEX);
     statusLabel = new StaticText(
         statusBadge, {0, 0, statusW, statusH}, "DISCONNECTED",
@@ -831,7 +835,7 @@ class AttitudeWidget : public DedsecWindowWidget
     static const char* scaleText[] = {"20", "20", "0", "0", "20", "20"};
     for (uint8_t i = 0; i < 6; ++i) {
       scaleLabels[i] = new StaticText(
-          this, {0, 0, SCALE_LABEL_W, EdgeTxStyles::STD_FONT_HEIGHT},
+          this, {0, 0, SCALE_LABEL_W, getFontHeight(FONT(XS))},
           scaleText[i], COLOR_THEME_DISABLED_INDEX,
           FONT(XS) | (i % 2 == 0 ? RIGHT : LEFT));
     }
@@ -858,12 +862,12 @@ class AttitudeWidget : public DedsecWindowWidget
                                 const lv_point_t* points)
   {
     if (!left || !right) return;
-    const coord_t labelY = points[0].y - SCALE_FONT_H / 2 +
-                           SCALE_LABEL_Y_OFFSET;
+    const coord_t labelH = getFontHeight(FONT(XS));
+    const coord_t labelY = points[0].y - labelH / 2;
     lv_obj_set_pos(left->getLvObj(), points[0].x - SCALE_LABEL_W - 3,
                    labelY);
     lv_obj_set_pos(right->getLvObj(), points[1].x + 3,
-                   points[1].y - SCALE_FONT_H / 2 + SCALE_LABEL_Y_OFFSET);
+                   points[1].y - labelH / 2);
   }
 
   lv_obj_t* horizon = nullptr;
@@ -888,10 +892,8 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
   static LAYOUT_VAL_SCALED(SKULL_W, 40)
   static LAYOUT_VAL_SCALED(SKULL_H, 45)
-  static LAYOUT_VAL_SCALED(STATUS_BADGE_OFFSET, 16)
+  static LAYOUT_VAL_SCALED(STATUS_BADGE_GAP, 2)
   static LAYOUT_VAL_SCALED(SCALE_LABEL_W, 18)
-  static LAYOUT_VAL_SCALED(SCALE_FONT_H, 8)
-  static LAYOUT_VAL_SCALED(SCALE_LABEL_Y_OFFSET, 2)
 };
 
 const WidgetOption AttitudeWidget::options[] = {
