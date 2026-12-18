@@ -241,7 +241,7 @@ class SystemStatusWidget : public DedsecWindowWidget
     armedLabel->setText(armed ? "[ ARMED ]" : "  ARMED  ");
     telemetryLabel->setText(telemetry ? "[ TELEMETRY ]" : "  TELEMETRY  ");
     connectedLabel->setText(telemetry ? "[ CONNECTED ]" : "  CONNECTED  ");
-    buzzerLabel->setText(buzzer ? "[ BEEPER ]" : "  BEEPER  ");
+    buzzerLabel->setText(buzzer ? "[ PINGING ]" : "  PINGING  ");
     gpsLabel->setText(gps ? "[ GPS ]" : "  GPS  ");
   }
 
@@ -288,7 +288,7 @@ class SystemStatusWidget : public DedsecWindowWidget
     buzzerLabel = new StaticText(
         this, {statusX, contentY + STATUS_ROW_HEIGHT * 3, statusW,
                STATUS_ROW_HEIGHT},
-        "  BEEPER  ", COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
+        "  PINGING  ", COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
     gpsLabel = new StaticText(
         this, {statusX, contentY + STATUS_ROW_HEIGHT * 4, statusW,
                STATUS_ROW_HEIGHT},
@@ -315,7 +315,7 @@ const WidgetOption SystemStatusWidget::options[] = {
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
     {"Arm source", WidgetOption::Source, MIXSRC_FIRST_SWITCH},
     {"GPS source", WidgetOption::Source, MIXSRC_NONE},
-    {"Beeper source", WidgetOption::Source, MIXSRC_NONE},
+    {"Pinging source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 class FlightLogWidget : public DedsecWindowWidget
@@ -1136,9 +1136,9 @@ class GimbalControlWidget : public DedsecWindowWidget
     if (pilotBackground) pilotBackground->setIcon(pilotFrame);
 
     static const char* modeNames[] = {
-        "[ TURTLE ]", "[ RESCUE ]", "[ BEEPER ]", "[ SPOTLIGHT ]",
-        "[ ANGLE ]", "[ HORIZON ]"};
-    static const uint8_t modeOptionIndexes[] = {5, 6, 7, 10, 9, 8};
+        "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ PINGING ]",
+        "[ SPOTLIGHT ]", "[ ANGLE MODE ]", "[ HORIZON MODE ]"};
+    static const uint8_t modeOptionIndexes[] = {6, 7, 8, 11, 10, 9};
     const char* activeMode = pitModeActive ? "[ TRANSMISSION LOST ]" : nullptr;
     char customAngleMode[40] = {};
     for (uint8_t i = 0; !pitModeActive && i < 6; ++i) {
@@ -1146,9 +1146,9 @@ class GimbalControlWidget : public DedsecWindowWidget
           widgetData->options[modeOptionIndexes[i]].value.unsignedValue;
       if (source != MIXSRC_NONE && getValue(source) > 0) {
         if (i == 4 &&
-            !widgetData->options[11].value.stringValue.empty()) {
+            !widgetData->options[5].value.stringValue.empty()) {
           snprintf(customAngleMode, sizeof(customAngleMode), "[ %s ]",
-                   widgetData->options[11].value.stringValue.c_str());
+                   widgetData->options[5].value.stringValue.c_str());
           activeMode = customAngleMode;
         } else {
           activeMode = modeNames[i];
@@ -1453,13 +1453,13 @@ const WidgetOption GimbalControlWidget::options[] = {
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
     {"FPV mode", WidgetOption::Choice, {1}, {}, {}, nullptr, "",
      {"Analog", "Digital"}},
+    {"Angle label", WidgetOption::String, WIDGET_OPTION_VALUE_STRING("")},
     {"Turtle source", WidgetOption::Source, MIXSRC_NONE},
     {"Rescue source", WidgetOption::Source, MIXSRC_NONE},
     {"Beeper source", WidgetOption::Source, MIXSRC_NONE},
     {"Horizon source", WidgetOption::Source, MIXSRC_NONE},
     {"Angle source", WidgetOption::Source, MIXSRC_NONE},
     {"LED source", WidgetOption::Source, MIXSRC_NONE},
-    {"Angle label", WidgetOption::String, WIDGET_OPTION_VALUE_STRING("")},
     {"Pit mode source", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
