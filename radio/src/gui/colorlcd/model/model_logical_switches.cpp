@@ -315,12 +315,12 @@ class LogicalSwitchButton : public ListLineButton
     lv_obj_enable_style_refresh(false);
 
     lsName = etx_label_create(lvobj);
-    etx_obj_add_style(lsName, styles->text_align_left, LV_PART_MAIN);
+    etx_obj_add_style(lsName, styles->text_align_center, LV_PART_MAIN);
     lv_obj_set_pos(lsName, NM_X, NM_Y);
     lv_obj_set_size(lsName, NM_W, EdgeTxStyles::STD_FONT_HEIGHT);
 
     lsFunc = etx_label_create(lvobj);
-    etx_obj_add_style(lsFunc, styles->text_align_left, LV_PART_MAIN);
+    etx_obj_add_style(lsFunc, styles->text_align_center, LV_PART_MAIN);
     lv_obj_set_pos(lsFunc, FN_X, FN_Y);
     lv_obj_set_size(lsFunc, FN_W, EdgeTxStyles::STD_FONT_HEIGHT);
     lv_obj_set_style_text_font(lsFunc, getFont(FONT(BOLD)), LV_STATE_USER_1);
@@ -480,6 +480,14 @@ class LogicalSwitchButton : public ListLineButton
           formatNumberAsString(ls->delay, PREC1, 0, nullptr, "s").c_str());
     } else {
       lv_label_set_text(lsDelay, "");
+    }
+
+    lv_obj_t* columns[] = {lsName, lsFunc, lsV1, lsV2,
+                           lsAnd, lsDuration, lsDelay};
+    for (auto* column : columns) {
+      lv_obj_update_layout(column);
+      lv_obj_set_y(column,
+                   (height() - lv_obj_get_height(column)) / 2);
     }
   }
 

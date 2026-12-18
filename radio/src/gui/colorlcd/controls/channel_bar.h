@@ -33,6 +33,9 @@ class ChannelBar : public Window
              std::function<int16_t()> getValue, LcdColorIndex barColorIndex,
              LcdColorIndex textColorIndex = COLOR_THEME_SECONDARY1_INDEX);
 
+  void setColors(LcdColorIndex background, LcdColorIndex fill,
+                 LcdColorIndex text);
+
   static LAYOUT_VAL_SCALED(BAR_HEIGHT, 13)
 
   static LAYOUT_VAL_SCALED(VAL_W, 45)

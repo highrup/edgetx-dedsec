@@ -131,8 +131,15 @@ class MixGroup : public InputMixGroupBase
 
   void enableMixerMonitor()
   {
-    if (!monitor)
-      monitor = new MixerChannelBar(this, {ListLineButton::GRP_W - CHBAR_W - PAD_LARGE, 1, CHBAR_W, CHBAR_H}, idx - MIXSRC_FIRST_CH);
+    if (!monitor) {
+      monitor = new MixerChannelBar(
+          this,
+          {ListLineButton::GRP_W - CHBAR_W - PAD_LARGE,
+           (ListLineButton::BTN_H - CHBAR_H) / 2, CHBAR_W, CHBAR_H},
+          idx - MIXSRC_FIRST_CH);
+      monitor->setColors(COLOR_BLACK_INDEX, COLOR_WHITE_INDEX,
+                         COLOR_WHITE_INDEX);
+    }
     monitorVisible = true;
     monitor->show();
     adjustHeight();
@@ -147,8 +154,8 @@ class MixGroup : public InputMixGroupBase
 
   void adjustHeight() override
   {
-    _adjustHeight(monitorVisible ? CHNUM_Y : 0);
-    if (!monitorVisible && !lines.empty()) {
+    _adjustHeight(0);
+    if (!lines.empty()) {
       auto firstLine = lines.front()->getLvObj();
       lv_obj_update_layout(lvobj);
       lv_obj_set_y(label,
