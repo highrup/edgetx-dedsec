@@ -1075,8 +1075,8 @@ void checkAlarm() // added by Gohst
   if (IS_SOUND_OFF()) {
     ALERT_DETAIL(
         STR_ALARMSWARN, STR_ALARMSDISABLED,
-        "oh so we're keeping me silent? i guess you're feeling stealthy "
-        "today\n-wr3nch </3",
+        "so we're keeping me silent?\ni guess you're feeling\n"
+        "extra stealthy today, huh?\n-wr3nch</3",
         AU_ERROR);
   }
 }
