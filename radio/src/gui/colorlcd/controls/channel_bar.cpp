@@ -123,6 +123,9 @@ MixerChannelBar::MixerChannelBar(Window* parent, const rect_t& rect,
         parent, rect, channel, [=] { return ex_chans[channel]; },
         COLOR_THEME_FOCUS_INDEX)
 {
+  // Match the final-output bar directly above this pre-limit mixer bar.
+  setColors(COLOR_THEME_PRIMARY2_INDEX, COLOR_THEME_PRIMARY1_INDEX,
+            COLOR_THEME_PRIMARY1_INDEX);
 }
 
 //-----------------------------------------------------------------------------
