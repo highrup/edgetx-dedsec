@@ -698,27 +698,26 @@ class AttitudeWidget : public DedsecWindowWidget
     const float cs = cosf(angle);
     const float sn = sinf(angle);
     const coord_t cx = width() / 2;
-    const coord_t cy = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 +
-                       SCALE_GROUP_Y_OFFSET + pitch / 3;
+    const coord_t cy = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 + pitch / 3;
 
     setHorizonLine(horizonPoints, cx, cy, HORIZON_HALF_W, cs, sn);
     lv_line_set_points(horizon, horizonPoints, 2);
-    for (uint8_t i = 0; i < 4; ++i) {
-      const int8_t pitchStep = (i < 2) ? -(2 - i) : (i - 1);
+    for (uint8_t i = 0; i < 6; ++i) {
+      const int8_t pitchStep = (i < 3) ? -(3 - i) : (i - 2);
       const coord_t offset = pitchStep * LADDER_GAP;
       const coord_t lx = cx + (coord_t)(-sn * offset);
       const coord_t ly = cy + (coord_t)(cs * offset);
-      setHorizonLine(ladderPoints[i], lx, ly,
-                     i == 0 || i == 3 ? LADDER_HALF_W : LADDER_HALF_W - 12,
-                     cs, sn);
+      const uint8_t distance = pitchStep < 0 ? -pitchStep : pitchStep;
+      const coord_t halfWidth = distance == 3 ? LADDER_HALF_W - 18 :
+                                  (distance == 2 ? LADDER_HALF_W :
+                                                   LADDER_HALF_W - 12);
+      setHorizonLine(ladderPoints[i], lx, ly, halfWidth, cs, sn);
       lv_line_set_points(ladder[i], ladderPoints[i], 2);
     }
 
-    setScaleLabelPair(scaleLabels[0], scaleLabels[1], ladderPoints[0]);
-    setScaleLabelPair(scaleLabels[2], scaleLabels[3], ladderPoints[1]);
-    setScaleLabelPair(scaleLabels[4], scaleLabels[5], horizonPoints);
-    setScaleLabelPair(scaleLabels[6], scaleLabels[7], ladderPoints[2]);
-    setScaleLabelPair(scaleLabels[8], scaleLabels[9], ladderPoints[3]);
+    setScaleLabelPair(scaleLabels[0], scaleLabels[1], ladderPoints[1]);
+    setScaleLabelPair(scaleLabels[2], scaleLabels[3], horizonPoints);
+    setScaleLabelPair(scaleLabels[4], scaleLabels[5], ladderPoints[4]);
 
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
@@ -726,10 +725,12 @@ class AttitudeWidget : public DedsecWindowWidget
     const char* statusText = liveFeed ? "[ LIVE FEED ]" : "DISCONNECTED";
     statusLabel->setText(statusText);
     const coord_t statusW = getTextWidth(statusText, 0, FONT(XS)) + 8;
+    const coord_t reticleY = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2;
     lv_obj_set_pos(statusBadge->getLvObj(), (width() - statusW) / 2,
-                   cy - STATUS_BADGE_OFFSET);
+                   reticleY - STATUS_BADGE_OFFSET);
     lv_obj_set_width(statusBadge->getLvObj(), statusW);
     lv_obj_set_width(statusLabel->getLvObj(), statusW);
+    lv_obj_move_foreground(statusBadge->getLvObj());
     snprintf(readout, sizeof(readout), "P%+ld", (long)pitch);
     pitchLabel->setText(readout);
   }
@@ -743,7 +744,7 @@ class AttitudeWidget : public DedsecWindowWidget
     if (horizon)
       etx_line_color_from_flags(horizon,
                                 COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
-    for (uint8_t i = 0; i < 4; ++i)
+    for (uint8_t i = 0; i < 6; ++i)
       if (ladder[i])
         etx_line_color_from_flags(ladder[i],
                                   COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
@@ -783,20 +784,19 @@ class AttitudeWidget : public DedsecWindowWidget
   {
     horizon = lv_line_create(lvobj);
     lv_obj_set_style_line_width(horizon, 1, LV_PART_MAIN);
-    for (uint8_t i = 0; i < 4; ++i) {
+    for (uint8_t i = 0; i < 6; ++i) {
       ladder[i] = lv_line_create(lvobj);
       lv_obj_set_style_line_width(ladder[i], 1, LV_PART_MAIN);
     }
 
     const coord_t cx = width() / 2;
-    const coord_t cy = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 +
-                       SCALE_GROUP_Y_OFFSET;
+    const coord_t cy = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2;
     reticlePoints[0][0] = {(lv_coord_t)(cx - RETICLE_W), (lv_coord_t)cy};
     reticlePoints[0][1] = {(lv_coord_t)(cx - 4), (lv_coord_t)cy};
     reticlePoints[1][0] = {(lv_coord_t)(cx + 4), (lv_coord_t)cy};
     reticlePoints[1][1] = {(lv_coord_t)(cx + RETICLE_W), (lv_coord_t)cy};
-    reticlePoints[2][0] = {(lv_coord_t)cx, (lv_coord_t)(cy - 3)};
-    reticlePoints[2][1] = {(lv_coord_t)cx, (lv_coord_t)(cy + 5)};
+    reticlePoints[2][0] = {(lv_coord_t)cx, (lv_coord_t)cy};
+    reticlePoints[2][1] = {(lv_coord_t)cx, (lv_coord_t)(cy + 8)};
     for (uint8_t i = 0; i < 3; ++i) {
       reticle[i] = lv_line_create(lvobj);
       lv_obj_set_style_line_width(reticle[i], 2, LV_PART_MAIN);
@@ -821,13 +821,13 @@ class AttitudeWidget : public DedsecWindowWidget
                (coord_t)(cy - STATUS_BADGE_OFFSET), statusW, statusH});
     statusBadge->setWindowFlag(NO_FOCUS | NO_CLICK);
     lv_obj_set_style_border_width(statusBadge->getLvObj(), 0, LV_PART_MAIN);
+    etx_solid_bg(statusBadge->getLvObj(), COLOR_BLACK_INDEX);
     statusLabel = new StaticText(
         statusBadge, {0, 0, statusW, statusH}, "DISCONNECTED",
         COLOR_THEME_PRIMARY2_INDEX, FONT(XS) | CENTERED);
 
-    static const char* scaleText[] = {
-        "20", "20", "10", "10", "0", "0", "10", "10", "20", "20"};
-    for (uint8_t i = 0; i < 10; ++i) {
+    static const char* scaleText[] = {"20", "20", "0", "0", "20", "20"};
+    for (uint8_t i = 0; i < 6; ++i) {
       scaleLabels[i] = new StaticText(
           this, {0, 0, SCALE_LABEL_W, EdgeTxStyles::STD_FONT_HEIGHT},
           scaleText[i], COLOR_THEME_DISABLED_INDEX,
@@ -856,25 +856,25 @@ class AttitudeWidget : public DedsecWindowWidget
                                 const lv_point_t* points)
   {
     if (!left || !right) return;
-    const coord_t labelY = points[0].y - EdgeTxStyles::STD_FONT_HEIGHT / 2;
+    const coord_t labelY = points[0].y - SCALE_FONT_H / 2;
     lv_obj_set_pos(left->getLvObj(), points[0].x - SCALE_LABEL_W - 3,
                    labelY);
     lv_obj_set_pos(right->getLvObj(), points[1].x + 3,
-                   points[1].y - EdgeTxStyles::STD_FONT_HEIGHT / 2);
+                   points[1].y - SCALE_FONT_H / 2);
   }
 
   lv_obj_t* horizon = nullptr;
-  lv_obj_t* ladder[4] = {nullptr};
+  lv_obj_t* ladder[6] = {nullptr};
   lv_obj_t* reticle[3] = {nullptr};
   StaticText* statusLabel = nullptr;
   Window* statusBadge = nullptr;
   StaticText* rollLabel = nullptr;
   StaticText* pitchLabel = nullptr;
-  StaticText* scaleLabels[10] = {nullptr};
+  StaticText* scaleLabels[6] = {nullptr};
   StaticIcon* leftSkull = nullptr;
   StaticIcon* rightSkull = nullptr;
   lv_point_t horizonPoints[2];
-  lv_point_t ladderPoints[4][2];
+  lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
   static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 61)
@@ -885,9 +885,9 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
   static LAYOUT_VAL_SCALED(SKULL_W, 40)
   static LAYOUT_VAL_SCALED(SKULL_H, 45)
-  static LAYOUT_VAL_SCALED(SCALE_GROUP_Y_OFFSET, 8)
-  static LAYOUT_VAL_SCALED(STATUS_BADGE_OFFSET, 25)
+  static LAYOUT_VAL_SCALED(STATUS_BADGE_OFFSET, 16)
   static LAYOUT_VAL_SCALED(SCALE_LABEL_W, 18)
+  static LAYOUT_VAL_SCALED(SCALE_FONT_H, 8)
 };
 
 const WidgetOption AttitudeWidget::options[] = {
