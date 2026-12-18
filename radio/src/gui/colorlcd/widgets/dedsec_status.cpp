@@ -892,7 +892,7 @@ class AttitudeWidget : public DedsecWindowWidget
   static LAYOUT_VAL_SCALED(SKULL_RIGHT_X_INSET, 20)
   static LAYOUT_VAL_SCALED(SKULL_W, 40)
   static LAYOUT_VAL_SCALED(SKULL_H, 45)
-  static LAYOUT_VAL_SCALED(STATUS_BADGE_GAP, 2)
+  static constexpr coord_t STATUS_BADGE_GAP = 2;
   static LAYOUT_VAL_SCALED(SCALE_LABEL_W, 18)
 };
 
