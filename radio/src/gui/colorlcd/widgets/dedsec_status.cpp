@@ -721,7 +721,7 @@ class AttitudeWidget : public DedsecWindowWidget
     char readout[16];
     snprintf(readout, sizeof(readout), "R%+ld", (long)roll);
     rollLabel->setText(readout);
-    const char* statusText = liveFeed ? "[ LIVE FEED ]" : "DISCONNECTED";
+    const char* statusText = liveFeed ? "[ FLIGHT SYNCED ]" : "DISCONNECTED";
     statusLabel->setText(statusText);
     const coord_t statusW = getTextWidth(statusText, 0, FONT(XS)) + 8;
     const coord_t reticleY = TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2;
@@ -1136,7 +1136,7 @@ class GimbalControlWidget : public DedsecWindowWidget
     if (pilotBackground) pilotBackground->setIcon(pilotFrame);
 
     static const char* modeNames[] = {
-        "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ PINGING ]",
+        "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ PINGING QUAD ]",
         "[ SURVEILLANCE ]", "[ ANGLE MODE ]", "[ HORIZON MODE ]"};
     static const uint8_t modeOptionIndexes[] = {6, 7, 8, 11, 10, 9};
     const char* activeMode = pitModeActive ? "[ TRANSMISSION LOST ]" : nullptr;

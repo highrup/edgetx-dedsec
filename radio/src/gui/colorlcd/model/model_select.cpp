@@ -278,6 +278,7 @@ class ModelsPageBody : public Window
     //     first model in the list
     ModelButton *firstButton = nullptr;
     ModelButton *focusedButton = nullptr;
+    std::vector<ModelButton *> orderedButtons;
 
     int n = 0;
     int cols = modelLayouts[g_eeGeneral.modelSelectLayout].columns;
@@ -309,6 +310,7 @@ class ModelsPageBody : public Window
       if (!firstButton) firstButton = button;
       if (model == focusedModel) focusedButton = button;
       if (model == modelCellManager.getCurrentModel() && !focusedButton) focusedButton = button;
+      orderedButtons.push_back(button);
 
       // Press Handler for Models
       button->setPressHandler([=]() -> uint8_t {
@@ -333,6 +335,14 @@ class ModelsPageBody : public Window
         return model == modelCellManager.getCurrentModel();
       });
     }
+
+    // The V12 wheel reports the opposite traversal direction on this page.
+    // Register the model controls in reverse focus order so wheel movement
+    // follows the same visual direction as every other list.
+    for (auto button : orderedButtons)
+      lv_group_remove_obj(button->getLvObj());
+    for (auto it = orderedButtons.rbegin(); it != orderedButtons.rend(); ++it)
+      lv_group_add_obj(lv_group_get_default(), (*it)->getLvObj());
 
     if (!focusedButton) focusedButton = firstButton;
 
