@@ -791,15 +791,6 @@ void ModelLabelsWindow::buildHead(Window *hdr)
   setTitle();
 
 #if !PORTRAIT
-  // new model button
-  newModelButton = new TextButton(hdr, {LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - NEW_BTN_W - PAD_LARGE, PAD_MEDIUM, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
-    auto menu = new Menu();
-    menu->setTitle(STR_CREATE_NEW);
-    menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
-    menu->addLine(STR_NEW_LABEL, [=]() { newLabel(); });
-    return 0;
-  });
-
   mdlLayout = new ModelLayoutButton(this, LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - LAYOUT_BTN_XO, PAD_MEDIUM, g_eeGeneral.modelSelectLayout, [=]() {
     uint8_t l = mdlLayout->getLayout();
     l = (l + 1) & 3;
@@ -807,6 +798,15 @@ void ModelLabelsWindow::buildHead(Window *hdr)
     g_eeGeneral.modelSelectLayout = l;
     storageDirty(EE_GENERAL);
     mdlselector->reload();
+    return 0;
+  });
+
+  // new model button
+  newModelButton = new TextButton(this, {LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - NEW_BTN_W - PAD_LARGE, PAD_MEDIUM, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
+    auto menu = new Menu();
+    menu->setTitle(STR_CREATE_NEW);
+    menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
+    menu->addLine(STR_NEW_LABEL, [=]() { newLabel(); });
     return 0;
   });
 #endif
