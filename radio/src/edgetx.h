@@ -364,6 +364,7 @@ void calcStatusLedBright(int16_t source);
 void checkStatusLed();
 void statusLedSetPhase(uint8_t phase);
 uint8_t statusLedGetPhase();
+void statusLedInvalidate();
 uint8_t statusLedPhaseColor(uint8_t phase);
 void setStatusLedPhaseColor(uint8_t phase, uint8_t color);
 bool statusLedColorAvailable(int color);

@@ -167,4 +167,7 @@ void applyFrontLedModeNow()
 void turnOffRGBLeds()
 {
   rgbLedClearAll();
+#if defined(STATUS_LED_COLORS)
+  statusLedInvalidate();
+#endif
 }

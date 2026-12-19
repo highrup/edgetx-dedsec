@@ -578,6 +578,24 @@ void RadioVersionPage::build(Window* window)
   version += nl;
   version += "we are dedsec_";
 
+  version += nl;
+  version += "MCU: ";
+#if defined(SIMU)
+  version += "Simulator";
+#else
+  char cpu[48];
+  getCPUInfo(cpu, sizeof(cpu));
+  version += cpu;
+#endif
+
+#if defined(STM32F429xx) && !defined(SIMU)
+  if (cpuHasPA12FlashErrata()) {
+    version += nl;
+    version += "Early CPU rev: USB may crash radio";
+    if (firmwareUsesFlashBank2()) version += " (B2)";
+  }
+#endif
+
 #if defined(RADIO_T15)
   version += nl;
   version += "PCBREV: ";
