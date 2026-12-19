@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dedsec-ui
+      - dedsec-upstream-sync-2026-12-18
     paths:
       - 'radio/**'
       - 'cmake/**'
