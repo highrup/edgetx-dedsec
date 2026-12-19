@@ -1082,7 +1082,7 @@ class GimbalControlWidget : public DedsecWindowWidget
       const uint32_t now = get_tmr10ms();
       const char* recordTextValue = nullptr;
       if (pitModeActive) {
-        recordTextValue = "rec: corrupted";
+        recordTextValue = "x:/corrupted";
         telemetryStart10ms = now;
         telemetryWasStreaming = false;
       } else if (recording) {
@@ -1101,7 +1101,7 @@ class GimbalControlWidget : public DedsecWindowWidget
       if (recordTextValue) recordLabel->setText(recordTextValue);
       telemetryWasStreaming = recording;
       const coord_t recordWidth =
-          pitModeActive ? getTextWidth("rec: corrupted", 0, FONT(XS)) + 8
+          pitModeActive ? getTextWidth("x:/corrupted", 0, FONT(XS)) + 8
                         : (recording ? 66 : 36);
       lv_obj_set_width(recordBadge->getLvObj(), recordWidth);
       lv_obj_set_width(recordLabel->getLvObj(), recordWidth);
@@ -1137,7 +1137,7 @@ class GimbalControlWidget : public DedsecWindowWidget
 
     static const char* modeNames[] = {
         "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ PINGING ]",
-        "[ SPOTLIGHT ]", "[ ANGLE MODE ]", "[ HORIZON MODE ]"};
+        "[ SURVEILLANCE ]", "[ ANGLE MODE ]", "[ HORIZON MODE ]"};
     static const uint8_t modeOptionIndexes[] = {6, 7, 8, 11, 10, 9};
     const char* activeMode = pitModeActive ? "[ TRANSMISSION LOST ]" : nullptr;
     char customAngleMode[40] = {};
