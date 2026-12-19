@@ -278,7 +278,7 @@ class ModelsPageBody : public Window
     //     first model in the list
     ModelButton *firstButton = nullptr;
     ModelButton *focusedButton = nullptr;
-    std::vector<ModelButton *> orderedButtons;
+    orderedButtons.clear();
 
     int n = 0;
     int cols = modelLayouts[g_eeGeneral.modelSelectLayout].columns;
@@ -336,13 +336,12 @@ class ModelsPageBody : public Window
       });
     }
 
-    // The V12 wheel reports the opposite traversal direction on this page.
-    // Register the model controls in reverse focus order so wheel movement
-    // follows the same visual direction as every other list.
+    // Keep encoder traversal identical to the visual grid: left to right,
+    // then continue at the left side of the next row.
     for (auto button : orderedButtons)
       lv_group_remove_obj(button->getLvObj());
-    for (auto it = orderedButtons.rbegin(); it != orderedButtons.rend(); ++it)
-      lv_group_add_obj(lv_group_get_default(), (*it)->getLvObj());
+    for (auto button : orderedButtons)
+      lv_group_add_obj(lv_group_get_default(), button->getLvObj());
 
     if (!focusedButton) focusedButton = firstButton;
 
@@ -378,6 +377,28 @@ class ModelsPageBody : public Window
 
   ModelsSortBy getSortOrder() const { return modelCellManager.sortOrder(); }
 
+  void removeButtonsFromFocusOrder()
+  {
+    for (auto button : orderedButtons)
+      lv_group_remove_obj(button->getLvObj());
+  }
+
+  void appendButtonsToFocusOrder()
+  {
+    for (auto button : orderedButtons)
+      lv_group_add_obj(lv_group_get_default(), button->getLvObj());
+  }
+
+  void restoreModelFocus()
+  {
+    for (auto button : orderedButtons) {
+      if (button->getModelCell() == focusedModel) {
+        button->setFocused();
+        return;
+      }
+    }
+  }
+
   void setLblRefreshFunc(std::function<void()> fnc)
   {
     refreshLabels = std::move(fnc);
@@ -390,6 +411,7 @@ class ModelsPageBody : public Window
   LabelsVector selectedLabels;
   ModelCell *focusedModel = nullptr;
   std::vector<ModelButton*> modelButtons;
+  std::vector<ModelButton*> orderedButtons;
   std::function<void()> refreshLabels = nullptr;
 
   void checkEvents() override
@@ -770,7 +792,7 @@ void ModelLabelsWindow::buildHead(Window *hdr)
 
 #if !PORTRAIT
   // new model button
-  new TextButton(hdr, {LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - NEW_BTN_W - PAD_LARGE, PAD_MEDIUM, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
+  newModelButton = new TextButton(hdr, {LCD_W - PageGroup::PAGE_GROUP_BACK_BTN_W - NEW_BTN_W - PAD_LARGE, PAD_MEDIUM, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
     auto menu = new Menu();
     menu->setTitle(STR_CREATE_NEW);
     menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
@@ -815,7 +837,7 @@ void ModelLabelsWindow::buildBody(Window *window)
   lblselector->setColumnWidth(0, LABELS_WIDTH);
 
   // Sort Button
-  new Choice(
+  sortSelector = new Choice(
       window, {LABELS_X, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, SORT_BUTTON_W, 0}, STR_SORT_ORDERS, NAME_ASC, DATE_DES,
       [=]() { return mdlselector->getSortOrder(); },
       [=](int newValue) { mdlselector->setSortOrder((ModelsSortBy)newValue); },
@@ -823,7 +845,7 @@ void ModelLabelsWindow::buildBody(Window *window)
 
 #if PORTRAIT
   // new model button
-  new TextButton(window, {LCD_W - NEW_BTN_W - PAD_LARGE, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
+  newModelButton = new TextButton(window, {LCD_W - NEW_BTN_W - PAD_LARGE, LABELS_Y + LABELS_HEIGHT + PAD_SMALL, NEW_BTN_W, EdgeTxStyles::UI_ELEMENT_HEIGHT}, STR_NEW, [=]() {
     auto menu = new Menu();
     menu->setTitle(STR_CREATE_NEW);
     menu->addLine(STR_NEW_MODEL, [=]() { newModel(); });
@@ -969,6 +991,21 @@ void ModelLabelsWindow::buildBody(Window *window)
       }
     }
   });
+
+  // Match encoder traversal to the complete visual reading order. The header
+  // back control is intentionally omitted; RTN owns page navigation.
+  auto group = lv_group_get_default();
+  mdlselector->removeButtonsFromFocusOrder();
+  lv_group_remove_obj(mdlLayout->getLvObj());
+  lv_group_remove_obj(newModelButton->getLvObj());
+  lv_group_remove_obj(lblselector->getLvObj());
+  lv_group_remove_obj(sortSelector->getLvObj());
+  lv_group_add_obj(group, mdlLayout->getLvObj());
+  lv_group_add_obj(group, newModelButton->getLvObj());
+  lv_group_add_obj(group, lblselector->getLvObj());
+  lv_group_add_obj(group, sortSelector->getLvObj());
+  mdlselector->appendButtonsToFocusOrder();
+  mdlselector->restoreModelFocus();
 }
 
 void ModelLabelsWindow::moveLabel(int selected, int direction)

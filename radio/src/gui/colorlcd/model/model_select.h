@@ -54,6 +54,8 @@ class ModelLabelsWindow : public Page
   ListBox *lblselector;
   ModelsPageBody *mdlselector;
   ModelLayoutButton *mdlLayout;
+  Window *newModelButton = nullptr;
+  Window *sortSelector = nullptr;
   std::string currentLabel;
   Messaging closeMessage;
 
