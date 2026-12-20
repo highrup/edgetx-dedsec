@@ -707,7 +707,7 @@ class AttitudeWidget : public DedsecWindowWidget
     for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i) {
       const float theta = 3.14159265f * i / (ARC_DOT_COUNT - 1);
       // A true semicircle: equal horizontal and vertical radii.
-      // Endpoints lie directly on the moving zero-pitch line.
+      // Endpoints intersect the moving zero-pitch line between the 0 and 20 markers.
       const float localX = -cosf(theta) * ARC_RADIUS;
       const float localY = -sinf(theta) * ARC_RADIUS;
       const float x = cx + localX * cs - localY * sn;
@@ -912,7 +912,7 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
-  static LAYOUT_VAL_SCALED(ARC_RADIUS, 34)
+  static LAYOUT_VAL_SCALED(ARC_RADIUS, 72)
   static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 92)
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
   static LAYOUT_VAL_SCALED(LADDER_GAP, 15)
