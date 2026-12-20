@@ -706,8 +706,10 @@ class AttitudeWidget : public DedsecWindowWidget
     // Use the same roll rotation and pitch translation as the horizon.
     for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i) {
       const float theta = 3.14159265f * i / (ARC_DOT_COUNT - 1);
-      const float localX = -cosf(theta) * ARC_HALF_W;
-      const float localY = -sinf(theta) * ARC_RISE - ARC_BASE_LIFT;
+      // A true semicircle: equal horizontal and vertical radii.
+      // Endpoints lie directly on the moving zero-pitch line.
+      const float localX = -cosf(theta) * ARC_RADIUS;
+      const float localY = -sinf(theta) * ARC_RADIUS;
       const float x = cx + localX * cs - localY * sn;
       const float y = cy + localX * sn + localY * cs;
       arcPoints[i][0] = {(lv_coord_t)x, (lv_coord_t)y};
@@ -910,9 +912,7 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
-  static LAYOUT_VAL_SCALED(ARC_HALF_W, 107)
-  static LAYOUT_VAL_SCALED(ARC_RISE, 65)
-  static LAYOUT_VAL_SCALED(ARC_BASE_LIFT, 8)
+  static LAYOUT_VAL_SCALED(ARC_RADIUS, 34)
   static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 92)
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
   static LAYOUT_VAL_SCALED(LADDER_GAP, 15)
