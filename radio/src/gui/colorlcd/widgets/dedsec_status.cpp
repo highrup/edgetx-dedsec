@@ -702,6 +702,18 @@ class AttitudeWidget : public DedsecWindowWidget
 
     setHorizonLine(horizonPoints, cx, cy, HORIZON_HALF_W, cs, sn);
     lv_line_set_points(horizon, horizonPoints, 2);
+    // Dotted upper attitude arc, attached to the moving zero-pitch line.
+    // Use the same roll rotation and pitch translation as the horizon.
+    for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i) {
+      const float theta = 3.14159265f * i / (ARC_DOT_COUNT - 1);
+      const float localX = -cosf(theta) * ARC_HALF_W;
+      const float localY = -sinf(theta) * ARC_RISE - ARC_BASE_LIFT;
+      const float x = cx + localX * cs - localY * sn;
+      const float y = cy + localX * sn + localY * cs;
+      arcPoints[i][0] = {(lv_coord_t)x, (lv_coord_t)y};
+      arcPoints[i][1] = {(lv_coord_t)(x + 1), (lv_coord_t)y};
+      lv_line_set_points(arcDots[i], arcPoints[i], 2);
+    }
     for (uint8_t i = 0; i < 6; ++i) {
       const int8_t pitchStep = (i < 3) ? -(3 - i) : (i - 2);
       const coord_t offset = pitchStep * LADDER_GAP;
@@ -750,6 +762,10 @@ class AttitudeWidget : public DedsecWindowWidget
     if (horizon)
       etx_line_color_from_flags(horizon,
                                 COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+    for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i)
+      if (arcDots[i])
+        etx_line_color_from_flags(arcDots[i],
+                                  COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     for (uint8_t i = 0; i < 6; ++i)
       if (ladder[i])
         etx_line_color_from_flags(ladder[i],
@@ -790,6 +806,10 @@ class AttitudeWidget : public DedsecWindowWidget
   {
     horizon = lv_line_create(lvobj);
     lv_obj_set_style_line_width(horizon, 1, LV_PART_MAIN);
+    for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i) {
+      arcDots[i] = lv_line_create(lvobj);
+      lv_obj_set_style_line_width(arcDots[i], 1, LV_PART_MAIN);
+    }
     for (uint8_t i = 0; i < 6; ++i) {
       ladder[i] = lv_line_create(lvobj);
       lv_obj_set_style_line_width(ladder[i], 1, LV_PART_MAIN);
@@ -873,7 +893,10 @@ class AttitudeWidget : public DedsecWindowWidget
                    points[1].y - labelH / 2);
   }
 
+  static constexpr uint8_t ARC_DOT_COUNT = 33;
   lv_obj_t* horizon = nullptr;
+  lv_obj_t* arcDots[ARC_DOT_COUNT] = {nullptr};
+  lv_point_t arcPoints[ARC_DOT_COUNT][2];
   lv_obj_t* ladder[6] = {nullptr};
   lv_obj_t* reticle[3] = {nullptr};
   StaticText* statusLabel = nullptr;
@@ -887,6 +910,9 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t ladderPoints[6][2];
   lv_point_t reticlePoints[3][2];
 
+  static LAYOUT_VAL_SCALED(ARC_HALF_W, 107)
+  static LAYOUT_VAL_SCALED(ARC_RISE, 65)
+  static LAYOUT_VAL_SCALED(ARC_BASE_LIFT, 8)
   static LAYOUT_VAL_SCALED(HORIZON_HALF_W, 92)
   static LAYOUT_VAL_SCALED(LADDER_HALF_W, 35)
   static LAYOUT_VAL_SCALED(LADDER_GAP, 15)
