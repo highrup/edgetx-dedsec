@@ -716,20 +716,25 @@ class AttitudeWidget : public DedsecWindowWidget
       arcPoints[i][1] = {(lv_coord_t)(x + 1), (lv_coord_t)y};
       lv_line_set_points(arcDots[i], arcPoints[i], 2);
     }
-    // Mirrored lower bars start at the arc endpoints and extend outward.
-    // Their axes stay perpendicular to the pitch/roll-transformed horizon.
+    // Lower semicircle: clock-style radial ticks, anchored on the same
+    // 72-pixel circle as the upper dots. The first tick on either side
+    // of the horizon is short; lengths alternate toward six o'clock.
     for (uint8_t side = 0; side < 2; ++side) {
       for (uint8_t i = 0; i < BAR_COUNT_PER_SIDE; ++i) {
         const uint8_t index = side * BAR_COUNT_PER_SIDE + i;
-        const float localX = (side == 0 ? -1.0f : 1.0f) *
-                             (ARC_RADIUS + i * BAR_SPACING);
+        const float theta = 3.14159265f * (i + 1) /
+                            (2 * BAR_COUNT_PER_SIDE + 1);
+        const float radialX = (side == 0 ? -1.0f : 1.0f) * cosf(theta);
+        const float radialY = sinf(theta);
         const float barHeight = (i % 2 == 0) ? BAR_SHORT_H : BAR_LONG_H;
-        const float x = cx + localX * cs;
-        const float y = cy + localX * sn;
+        const float localX = radialX * ARC_RADIUS;
+        const float localY = radialY * ARC_RADIUS;
+        const float x = cx + localX * cs - localY * sn;
+        const float y = cy + localX * sn + localY * cs;
         barPoints[index][0] = {(lv_coord_t)x, (lv_coord_t)y};
         barPoints[index][1] = {
-            (lv_coord_t)(x - barHeight * sn),
-            (lv_coord_t)(y + barHeight * cs)};
+            (lv_coord_t)(x + barHeight * (radialX * cs - radialY * sn)),
+            (lv_coord_t)(y + barHeight * (radialX * sn + radialY * cs))};
         lv_line_set_points(lowerBars[index], barPoints[index], 2);
       }
     }
