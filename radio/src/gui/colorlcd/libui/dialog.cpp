@@ -60,6 +60,8 @@ BaseDialog::BaseDialog(const char* title,
   content->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width, LV_SIZE_CONTENT);
   etx_solid_bg(content->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   if (dedsecWindowStyle) {
+    // Keep child backgrounds inside the frame so they cannot cover the right edge.
+    content->padAll(1);
     lv_obj_set_style_border_side(content->getLvObj(), LV_BORDER_SIDE_FULL, LV_PART_MAIN);
     lv_obj_set_style_border_width(content->getLvObj(), 1, LV_PART_MAIN);
     lv_obj_set_style_border_color(content->getLvObj(), lv_color_white(), LV_PART_MAIN);
@@ -77,7 +79,7 @@ BaseDialog::BaseDialog(const char* title,
     lv_obj_set_style_border_width(header->getLvObj(), 1, LV_PART_MAIN);
     lv_obj_set_style_border_color(header->getLvObj(), lv_color_white(), LV_PART_MAIN);
     auto closeMark = new StaticText(header,
-        {0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0}, "X", COLOR_WHITE_INDEX, CENTERED);
+        {0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0}, "X", COLOR_WHITE_INDEX, RIGHT);
     lv_obj_align(closeMark->getLvObj(), LV_ALIGN_RIGHT_MID, -PAD_SMALL, 0);
   }
 
@@ -211,7 +213,12 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
       if (this->choiceHandler) this->choiceHandler(value);
       return 0;
     });
-    if (!enabled) button->disable();
+    if (!enabled) {
+      button->disable();
+      const auto disabled = LV_PART_MAIN | LV_STATE_DISABLED;
+      etx_solid_bg(button->getLvObj(), COLOR_BLACK_INDEX, disabled);
+      etx_txt_color(button->getLvObj(), COLOR_THEME_DISABLED_INDEX, disabled);
+    }
   };
   addChoice(first, 1, true);
   addChoice(second, 2, false);
@@ -252,7 +259,7 @@ LabelDialog::LabelDialog(const char *label, int length, const char* title,
   // mark consistent with the rest of the DedSec windows without adding another
   // focusable control.
   auto closeMark = new StaticText(hdr, {0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0},
-                                  "X", COLOR_WHITE_INDEX, CENTERED);
+                                  "X", COLOR_WHITE_INDEX, RIGHT);
   lv_obj_align(closeMark->getLvObj(), LV_ALIGN_RIGHT_MID, -PAD_MEDIUM, 0);
 
   auto box = new Window(form, rect_t{});
