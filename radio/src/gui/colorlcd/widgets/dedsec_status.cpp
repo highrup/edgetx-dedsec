@@ -615,8 +615,7 @@ class LastLocationWidget : public DedsecWindowWidget
     locationArrow = lv_line_create(lvobj);
     lv_line_set_points(locationArrow, arrowPoints, 5);
     lv_obj_set_pos(locationArrow, PAD_SMALL + 18,
-                   TITLE_HEIGHT + EdgeTxStyles::STD_FONT_HEIGHT * 3 +
-                       PAD_SMALL);
+                   height() - 14 - PAD_SMALL);
     lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
   }
 
@@ -647,7 +646,7 @@ class AttitudeWidget : public DedsecWindowWidget
   AttitudeWidget(const WidgetFactory* factory, Window* parent,
                  const rect_t& rect, int screenNum, int zoneNum) :
       DedsecWindowWidget(factory, parent, rect, screenNum, zoneNum,
-                         "DIGITAL ATTITUDE_")
+                         "DIGITAL FPV ATTITUDE_")
   {
   }
 
@@ -1126,7 +1125,7 @@ class GimbalControlWidget : public DedsecWindowWidget
   GimbalControlWidget(const WidgetFactory* factory, Window* parent,
                       const rect_t& rect, int screenNum, int zoneNum) :
       DedsecWindowWidget(factory, parent, rect, screenNum, zoneNum,
-                         "LIVE GIMBAL CONTROL_")
+                         "STREAM://DSEC/INPUTS_")
   {
   }
 
