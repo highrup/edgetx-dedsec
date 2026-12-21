@@ -60,8 +60,9 @@ BaseDialog::BaseDialog(const char* title,
   content->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width, LV_SIZE_CONTENT);
   etx_solid_bg(content->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   if (dedsecWindowStyle) {
-    // Keep child backgrounds inside the frame so they cannot cover the right edge.
-    content->padAll(PAD_TINY);
+    // Center each child in the frame and leave a one-pixel border reveal.
+    lv_obj_set_flex_align(content->getLvObj(), LV_FLEX_ALIGN_START,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_border_side(content->getLvObj(), LV_BORDER_SIDE_FULL, LV_PART_MAIN);
     lv_obj_set_style_border_width(content->getLvObj(), 1, LV_PART_MAIN);
     lv_obj_set_style_border_color(content->getLvObj(), lv_color_white(), LV_PART_MAIN);
@@ -69,7 +70,10 @@ BaseDialog::BaseDialog(const char* title,
   }
   lv_obj_center(content->getLvObj());
 
-  header = new StaticText(content, {0, 0, LV_PCT(100), 0}, title ? title : "", COLOR_THEME_PRIMARY2_INDEX);
+  const lv_coord_t childWidth = dedsecWindowStyle ? width - 2 : width;
+  header = new StaticText(content,
+      {0, 0, dedsecWindowStyle ? childWidth : LV_PCT(100), 0},
+      title ? title : "", COLOR_THEME_PRIMARY2_INDEX);
   etx_solid_bg(header->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   header->padAll(PAD_SMALL);
   header->show(title != nullptr);
@@ -83,7 +87,7 @@ BaseDialog::BaseDialog(const char* title,
     lv_obj_align(closeMark->getLvObj(), LV_ALIGN_RIGHT_MID, -PAD_SMALL, 0);
   }
 
-  form = new BaseDialogForm(content, width, flexLayout);
+  form = new BaseDialogForm(content, childWidth, flexLayout);
   etx_solid_bg(form->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   if (maxHeight != LV_SIZE_CONTENT)
     lv_obj_set_style_max_height(form->getLvObj(), maxHeight - EdgeTxStyles::UI_ELEMENT_HEIGHT, LV_PART_MAIN);
@@ -206,22 +210,16 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                true),
     choiceHandler(std::move(choiceHandler))
 {
-  auto addChoice = [this](const char* label, int value, bool enabled) {
-    auto button = new TextButton(form, {0, 0, LV_PCT(100), 0}, label,
-                                 [this, value]() -> uint8_t {
-      this->closeWindow();
-      if (this->choiceHandler) this->choiceHandler(value);
-      return 0;
-    });
-    if (!enabled) {
-      button->disable();
-      const auto disabled = LV_PART_MAIN | LV_STATE_DISABLED;
-      etx_solid_bg(button->getLvObj(), COLOR_BLACK_INDEX, disabled);
-      etx_txt_color(button->getLvObj(), COLOR_THEME_DISABLED_INDEX, disabled);
-    }
-  };
-  addChoice(first, 1, true);
-  addChoice(second, 2, false);
+  new TextButton(form, {0, 0, LV_PCT(100), 0}, first, [this]() -> uint8_t {
+    this->closeWindow();
+    if (this->choiceHandler) this->choiceHandler(1);
+    return 0;
+  });
+
+  // The future docs row is plain text, so it stays black and cannot receive
+  // focus or inherit the disabled button's filled background.
+  new StaticText(form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT},
+                 second, COLOR_THEME_DISABLED_INDEX, CENTERED);
 }
 
 void ChoiceDialog::onCancel()
