@@ -261,6 +261,15 @@ static int luaGetTime(lua_State * L)
   return 1;
 }
 
+#if defined(USB_CHARGER)
+/* Expose the same charger status used by the native top-bar battery icon. */
+static int luaGetChargingState(lua_State * L)
+{
+  lua_pushboolean(L, usbChargerLed());
+  return 1;
+}
+#endif
+
 void luaPushDateTime(lua_State * L, uint32_t year, uint32_t mon, uint32_t day,
                             uint32_t hour, uint32_t min, uint32_t sec)
 {
@@ -3363,6 +3372,9 @@ static int luaSetIMU_Y(lua_State* const L)
 extern "C" {
 LROT_BEGIN(etxlib, NULL, 0)
   LROT_FUNCENTRY( getTime, luaGetTime )
+#if defined(USB_CHARGER)
+  LROT_FUNCENTRY( getChargingState, luaGetChargingState )
+#endif
   LROT_FUNCENTRY( getDateTime, luaGetDateTime )
 #if defined(RTCLOCK)
   LROT_FUNCENTRY( getRtcTime, luaGetRtcTime )
