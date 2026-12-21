@@ -2111,7 +2111,7 @@ uint32_t pwrCheck()
                      "corrupted files actually sucks.\n"
                      "-wr3nch </3";
           } else if (message == STR_MODEL_STILL_POWERED) {
-            detail = "model is still powered, are you\n"
+            detail = "model is powered, are you\n"
                      "trying to give ai a headstart?\n"
                      "-wr3nch";
           }
