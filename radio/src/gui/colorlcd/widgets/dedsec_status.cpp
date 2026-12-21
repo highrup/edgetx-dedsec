@@ -572,10 +572,10 @@ class LastLocationWidget : public DedsecWindowWidget
         const coord_t arrowY = textBottom + PAD_TINY;
         const coord_t bottomLimit = height() - PAD_SMALL - 1;
         const coord_t arrowHeight =
-            std::min<coord_t>(14, bottomLimit - arrowY);
+            std::min<coord_t>(getFontHeight(FONT(XS)), bottomLimit - arrowY);
         if (arrowHeight >= 4) {
           const coord_t arrowWidth =
-              std::max<coord_t>(4, arrowHeight * 12 / 14);
+              std::max<coord_t>(3, arrowHeight * 6 / 10);
           const coord_t arrowCenter = arrowWidth / 2;
           arrowPoints[0] = {arrowCenter, 0};
           arrowPoints[1] = {arrowWidth, arrowHeight};
@@ -621,7 +621,8 @@ class LastLocationWidget : public DedsecWindowWidget
       lv_obj_set_style_img_recolor_opa(trackingIcon->getLvObj(), LV_OPA_COVER,
                                        LV_PART_MAIN);
     }
-    if (locationArrow) etx_line_color_from_flags(locationArrow, textColor);
+    if (locationArrow)
+      lv_obj_set_style_line_color(locationArrow, lv_color_white(), LV_PART_MAIN);
   }
 
   static const WidgetOption options[];
@@ -850,8 +851,8 @@ class AttitudeWidget : public DedsecWindowWidget
         etx_txt_color_from_flags(label->getLvObj(),
                                  COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     if (fixedScalePointer)
-      etx_line_color_from_flags(fixedScalePointer,
-                                COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+      lv_obj_set_style_line_color(fixedScalePointer, lv_color_white(),
+                                  LV_PART_MAIN);
     for (auto skull : {leftSkull, rightSkull}) {
       if (skull) {
         lv_obj_set_style_img_recolor(
@@ -934,13 +935,13 @@ class AttitudeWidget : public DedsecWindowWidget
     fixedScalePointer = lv_line_create(lvobj);
     lv_obj_set_style_line_width(fixedScalePointer, 1, LV_PART_MAIN);
     fixedScalePointerPoints[0] = {0, 0};
-    fixedScalePointerPoints[1] = {8, 4};
-    fixedScalePointerPoints[2] = {0, 8};
+    fixedScalePointerPoints[1] = {6, 3};
+    fixedScalePointerPoints[2] = {0, 6};
     fixedScalePointerPoints[3] = {0, 0};
     lv_line_set_points(fixedScalePointer, fixedScalePointerPoints, 4);
     lv_obj_set_pos(fixedScalePointer,
-                   width() / 2 - HORIZON_HALF_W - 11,
-                   TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 - 4);
+                   width() / 2 - HORIZON_HALF_W - 9,
+                   TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 - 3);
 
     const coord_t skullY =
         TITLE_HEIGHT + (height() - TITLE_HEIGHT - SKULL_H) / 2;
@@ -1334,7 +1335,8 @@ class GimbalControlWidget : public DedsecWindowWidget
       if (boxes[i])
         lv_obj_set_style_border_color(boxes[i], accent, LV_PART_MAIN);
       if (stickPointers[i])
-        etx_line_color_from_flags(stickPointers[i], accentColor);
+        lv_obj_set_style_line_color(stickPointers[i], lv_color_white(),
+                                    LV_PART_MAIN);
       if (markers[i]) etx_bg_color_from_flags(markers[i], accentColor);
       for (uint8_t dot = 0; dot < TRAIL_POINTS; ++dot)
         if (trailDots[i][dot])
@@ -1354,7 +1356,7 @@ class GimbalControlWidget : public DedsecWindowWidget
   static constexpr coord_t TRAIL_MIN_MOVE = 2;
   static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
   static constexpr tmr10ms_t TRAIL_LIFETIME = 60;
-  static constexpr coord_t POINTER_SIZE = 8;
+  static constexpr coord_t POINTER_SIZE = 6;
 
   void buildBody() override
   {
@@ -1517,9 +1519,9 @@ class GimbalControlWidget : public DedsecWindowWidget
     const coord_t pointerX =
         index == 0
             ? std::max<coord_t>(PAD_SMALL,
-                                boxX[index] - POINTER_SIZE - 1)
+                                boxX[index] - POINTER_SIZE - 3)
             : std::min<coord_t>(width() - PAD_SMALL - POINTER_SIZE,
-                                boxX[index] + gimbalSize + 1);
+                                boxX[index] + gimbalSize + 3);
     const coord_t pointerY = boxY[index] + y + MARKER_SIZE / 2 -
                              POINTER_SIZE / 2;
     lv_obj_set_pos(stickPointers[index], pointerX, pointerY);
