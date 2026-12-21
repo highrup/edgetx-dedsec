@@ -42,9 +42,16 @@ class BaseDialogForm : public Window
  protected:
 };
 
+BaseDialog::BaseDialog(const char* title, bool closeIfClickedOutside,
+                       lv_coord_t width, lv_coord_t maxHeight,
+                       bool flexLayout) :
+    BaseDialog(title, closeIfClickedOutside, width, maxHeight, flexLayout, false)
+{
+}
+
 BaseDialog::BaseDialog(const char* title,
                        bool closeIfClickedOutside, lv_coord_t width,
-                       lv_coord_t maxHeight, bool flexLayout) :
+                       lv_coord_t maxHeight, bool flexLayout, bool dedsecWindowStyle) :
     ModalWindow(closeIfClickedOutside)
 {
   auto content = new Window(this, rect_t{});
@@ -52,12 +59,27 @@ BaseDialog::BaseDialog(const char* title,
   content->padAll(PAD_ZERO);
   content->setFlexLayout(LV_FLEX_FLOW_COLUMN, PAD_ZERO, width, LV_SIZE_CONTENT);
   etx_solid_bg(content->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
+  if (dedsecWindowStyle) {
+    lv_obj_set_style_border_side(content->getLvObj(), LV_BORDER_SIDE_FULL, LV_PART_MAIN);
+    lv_obj_set_style_border_width(content->getLvObj(), 1, LV_PART_MAIN);
+    lv_obj_set_style_border_color(content->getLvObj(), lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_radius(content->getLvObj(), 0, LV_PART_MAIN);
+  }
   lv_obj_center(content->getLvObj());
 
   header = new StaticText(content, {0, 0, LV_PCT(100), 0}, title ? title : "", COLOR_THEME_PRIMARY2_INDEX);
   etx_solid_bg(header->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   header->padAll(PAD_SMALL);
   header->show(title != nullptr);
+  if (dedsecWindowStyle) {
+    etx_txt_color(header->getLvObj(), COLOR_WHITE_INDEX);
+    lv_obj_set_style_border_side(header->getLvObj(), LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
+    lv_obj_set_style_border_width(header->getLvObj(), 1, LV_PART_MAIN);
+    lv_obj_set_style_border_color(header->getLvObj(), lv_color_white(), LV_PART_MAIN);
+    auto closeMark = new StaticText(header,
+        {0, 0, EdgeTxStyles::UI_ELEMENT_HEIGHT, 0}, "X", COLOR_WHITE_INDEX, CENTERED);
+    lv_obj_align(closeMark->getLvObj(), LV_ALIGN_RIGHT_MID, -PAD_SMALL, 0);
+  }
 
   form = new BaseDialogForm(content, width, flexLayout);
   etx_solid_bg(form->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
@@ -138,7 +160,8 @@ ConfirmDialog::ConfirmDialog(const char* title,
                              const char* message,
                              std::function<void(void)> confirmHandler,
                              std::function<void(void)> cancelHandler) :
-    BaseDialog(title, false),
+    BaseDialog(title, false, DIALOG_DEFAULT_WIDTH, DIALOG_DEFAULT_HEIGHT, true,
+               true),
     confirmHandler(std::move(confirmHandler)),
     cancelHandler(std::move(cancelHandler))
 {
@@ -170,6 +193,34 @@ void ConfirmDialog::onCancel()
 {
   closeWindow();
   if (cancelHandler) cancelHandler();
+}
+
+//-----------------------------------------------------------------------------
+
+ChoiceDialog::ChoiceDialog(const char* title, const char* first,
+                           const char* second,
+                           std::function<void(int)> choiceHandler) :
+    BaseDialog(title, false, DIALOG_DEFAULT_WIDTH, DIALOG_DEFAULT_HEIGHT, true,
+               true),
+    choiceHandler(std::move(choiceHandler))
+{
+  auto addChoice = [this](const char* label, int value, bool enabled) {
+    auto button = new TextButton(form, {0, 0, LV_PCT(100), 0}, label,
+                                 [this, value]() -> uint8_t {
+      this->closeWindow();
+      if (this->choiceHandler) this->choiceHandler(value);
+      return 0;
+    });
+    if (!enabled) button->disable();
+  };
+  addChoice(first, 1, true);
+  addChoice(second, 2, false);
+}
+
+void ChoiceDialog::onCancel()
+{
+  closeWindow();
+  if (choiceHandler) choiceHandler(0);
 }
 
 //-----------------------------------------------------------------------------
