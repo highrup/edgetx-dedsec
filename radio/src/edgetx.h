@@ -229,7 +229,9 @@ void alert(const char * title, const char * msg, uint8_t sound);
 
 #define TELEMETRY_CHECK_DELAY10ms 150
 
-bool confirmationDialog(const char *title, const char *msg, bool checkPwr = true, const std::function<bool(void)>& closeCondition = nullptr);
+bool confirmationDialog(const char *title, const char *msg, bool checkPwr = true,
+                        const std::function<bool(void)>& closeCondition = nullptr,
+                        const char *detail = nullptr);
 
 void raiseAlert(const char *title, const char *msg, const char *info,
                 uint8_t sound);

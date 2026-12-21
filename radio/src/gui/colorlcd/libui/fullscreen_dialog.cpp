@@ -203,12 +203,14 @@ void raiseAlertWithDetail(const char* title, const char* msg,
 
 // POPUP_CONFIRMATION
 bool confirmationDialog(const char* title, const char* msg, bool checkPwr,
-                        const std::function<bool(void)>& closeCondition)
+                        const std::function<bool(void)>& closeCondition,
+                        const char* detail)
 {
   bool confirmed = false;
   auto dialog = new FullScreenDialog(WARNING_TYPE_CONFIRM, title ? title : "",
                                      msg ? msg : "", "",
                                      [&confirmed]() { confirmed = true; });
+  if (detail) dialog->setDetail(detail);
 
   MainWindow::instance()->blockUntilClose(checkPwr, [&]() {
     if (dialog->deleted()) return true;

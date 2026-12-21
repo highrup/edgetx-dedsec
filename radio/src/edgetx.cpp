@@ -2105,7 +2105,19 @@ uint32_t pwrCheck()
           }
 
           // TODO: abort dialog condition (here, RSSI lost / USB connected)
-          if (confirmationDialog(STR_MODEL_SHUTDOWN, message, false, closeCondition)) {
+          const char* detail = nullptr;
+          if (message == STR_USB_STILL_CONNECTED) {
+            detail = "don't power off if you're copying,\\n"
+                     "corrupted files actually sucks.\\n"
+                     "-wr3nch </3";
+          } else if (message == STR_MODEL_STILL_POWERED) {
+            detail = "model is still powered, are you\\n"
+                     "trying to give ai a headstart?\\n"
+                     "-wr3nch";
+          }
+
+          if (confirmationDialog(STR_MODEL_SHUTDOWN, message, false,
+                                 closeCondition, detail)) {
             if( message == STR_USB_STILL_CONNECTED)
               usbConfirmed=true;
             if( message == STR_MODEL_STILL_POWERED)
