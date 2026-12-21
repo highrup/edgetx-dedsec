@@ -306,19 +306,30 @@ void StandaloneLuaWindow::onEvent(event_t evt)
 void StandaloneLuaWindow::popupPaint(BitmapBuffer* dc, coord_t x, coord_t y, coord_t w, coord_t h,
                                      const char* text, const char* info)
 {
-  // popup background
-  dc->drawSolidFilledRect(x, y, w, POPUP_HEADER_HEIGHT, COLOR_THEME_FOCUS);
+  // DedSec monochrome popup: retain the existing geometry and Lua arguments.
+  const auto black = RGB(0, 0, 0);
+  const auto white = RGB(255, 255, 255);
+  const coord_t headerHeight = POPUP_HEADER_HEIGHT;
+  const coord_t inset = PAD_SMALL;
 
-  // title bar
-  dc->drawText(x + PAD_SMALL,
-               y + (POPUP_HEADER_HEIGHT - getFontHeight(FONT(STD))) / 2, text,
-               COLOR_THEME_PRIMARY2);
+  // Solid black body and a one-pixel white rectangular outline.
+  dc->drawSolidFilledRect(x, y, w, h, black);
+  dc->drawSolidFilledRect(x, y, w, 1, white);
+  dc->drawSolidFilledRect(x, y + h - 1, w, 1, white);
+  dc->drawSolidFilledRect(x, y, 1, h, white);
+  dc->drawSolidFilledRect(x + w - 1, y, 1, h, white);
 
-  dc->drawSolidFilledRect(x, y + POPUP_HEADER_HEIGHT, w,
-                          h - POPUP_HEADER_HEIGHT, COLOR_THEME_SECONDARY3);
+  // Header divider; title and close glyph are vertically centered.
+  dc->drawSolidFilledRect(x + 1, y + headerHeight - 1, w - 2, 1, white);
+  const coord_t textY = y + (headerHeight - getFontHeight(FONT(STD))) / 2;
+  if (text) dc->drawText(x + inset, textY, text, white);
+  dc->drawText(x + w - inset - getTextWidth("X", FONT(STD)), textY, "X", white);
 
-  dc->drawText(x + PAD_SMALL, y + POPUP_HEADER_HEIGHT + EdgeTxStyles::STD_FONT_HEIGHT, info,
-               COLOR_THEME_SECONDARY1);
+  // The caller's message is rendered unchanged below the title bar.
+  if (info) {
+    dc->drawText(x + inset, y + headerHeight + EdgeTxStyles::STD_FONT_HEIGHT,
+                 info, white);
+  }
 }
 
 bool StandaloneLuaWindow::displayPopup(event_t event, uint8_t type,
