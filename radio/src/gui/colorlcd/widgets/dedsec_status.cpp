@@ -554,14 +554,7 @@ class LastLocationWidget : public DedsecWindowWidget
     auto widgetData = getPersistentData();
     const mixsrc_t latitude = widgetData->options[4].value.unsignedValue;
     const mixsrc_t longitude = widgetData->options[5].value.unsignedValue;
-    const bool fix = gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude);
-
-    if (fix) {
-      lastLatitude = gpsCoordinateText(latitude, true);
-      lastLongitude = gpsCoordinateText(longitude, false);
-      lastFixTime = get_tmr10ms();
-      hasFix = true;
-    }
+    captureLastFix();
 
     uint32_t age = hasFix ? (get_tmr10ms() - lastFixTime) / 100 : 0;
     const uint32_t minutes = age / 60;
@@ -573,10 +566,48 @@ class LastLocationWidget : public DedsecWindowWidget
              (unsigned long)minutes, (unsigned long)seconds);
     bodyLabel->setText(text);
     if (locationArrow) {
-      if (hasFix)
-        lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
-      else
+      if (hasFix) {
+        const coord_t textBottom =
+            TITLE_HEIGHT + PAD_TINY + getFontHeight(FONT(XS)) * 3;
+        const coord_t arrowY = textBottom + PAD_TINY;
+        const coord_t bottomLimit = height() - PAD_SMALL - 1;
+        const coord_t arrowHeight =
+            std::min<coord_t>(14, bottomLimit - arrowY);
+        if (arrowHeight >= 4) {
+          const coord_t arrowWidth =
+              std::max<coord_t>(4, arrowHeight * 12 / 14);
+          const coord_t arrowCenter = arrowWidth / 2;
+          arrowPoints[0] = {arrowCenter, 0};
+          arrowPoints[1] = {arrowWidth, arrowHeight};
+          arrowPoints[2] = {arrowCenter, arrowHeight * 10 / 14};
+          arrowPoints[3] = {0, arrowHeight};
+          arrowPoints[4] = {arrowCenter, 0};
+          lv_line_set_points(locationArrow, arrowPoints, 5);
+          lv_obj_set_pos(locationArrow, PAD_SMALL, arrowY);
+          lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
+          lv_obj_move_foreground(locationArrow);
+        } else {
+          lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
+        }
+      } else {
         lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
+      }
+    }
+  }
+
+  void background() override { captureLastFix(); }
+
+  void captureLastFix()
+  {
+    if (!loaded || deleted()) return;
+    auto widgetData = getPersistentData();
+    const mixsrc_t latitude = widgetData->options[4].value.unsignedValue;
+    const mixsrc_t longitude = widgetData->options[5].value.unsignedValue;
+    if (gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude)) {
+      lastLatitude = gpsCoordinateText(latitude, true);
+      lastLongitude = gpsCoordinateText(longitude, false);
+      lastFixTime = get_tmr10ms();
+      hasFix = true;
     }
   }
 
@@ -614,7 +645,8 @@ class LastLocationWidget : public DedsecWindowWidget
     arrowPoints[4] = {6, 0};
     locationArrow = lv_line_create(lvobj);
     lv_line_set_points(locationArrow, arrowPoints, 5);
-    lv_obj_set_pos(locationArrow, PAD_SMALL + 18,
+    lv_obj_set_style_line_width(locationArrow, 1, LV_PART_MAIN);
+    lv_obj_set_pos(locationArrow, PAD_SMALL,
                    height() - 14 - PAD_SMALL);
     lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
   }
@@ -772,6 +804,8 @@ class AttitudeWidget : public DedsecWindowWidget
     lv_obj_move_foreground(statusBadge->getLvObj());
     for (auto line : reticle)
       if (line) lv_obj_move_foreground(line);
+    if (fixedScalePointer)
+      lv_obj_move_foreground(fixedScalePointer);
     snprintf(readout, sizeof(readout), "P%+ld", (long)pitch);
     pitchLabel->setText(readout);
   }
@@ -815,6 +849,9 @@ class AttitudeWidget : public DedsecWindowWidget
       if (label)
         etx_txt_color_from_flags(label->getLvObj(),
                                  COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
+    if (fixedScalePointer)
+      etx_line_color_from_flags(fixedScalePointer,
+                                COLOR2FLAGS(COLOR_THEME_DISABLED_INDEX));
     for (auto skull : {leftSkull, rightSkull}) {
       if (skull) {
         lv_obj_set_style_img_recolor(
@@ -893,6 +930,17 @@ class AttitudeWidget : public DedsecWindowWidget
           scaleText[i], COLOR_THEME_DISABLED_INDEX,
           FONT(XS) | (i % 2 == 0 ? RIGHT : LEFT));
     }
+    lv_obj_add_flag(scaleLabels[2]->getLvObj(), LV_OBJ_FLAG_HIDDEN);
+    fixedScalePointer = lv_line_create(lvobj);
+    lv_obj_set_style_line_width(fixedScalePointer, 1, LV_PART_MAIN);
+    fixedScalePointerPoints[0] = {0, 0};
+    fixedScalePointerPoints[1] = {8, 4};
+    fixedScalePointerPoints[2] = {0, 8};
+    fixedScalePointerPoints[3] = {0, 0};
+    lv_line_set_points(fixedScalePointer, fixedScalePointerPoints, 4);
+    lv_obj_set_pos(fixedScalePointer,
+                   width() / 2 - HORIZON_HALF_W - 11,
+                   TITLE_HEIGHT + (height() - TITLE_HEIGHT) / 2 - 4);
 
     const coord_t skullY =
         TITLE_HEIGHT + (height() - TITLE_HEIGHT - SKULL_H) / 2;
@@ -934,6 +982,8 @@ class AttitudeWidget : public DedsecWindowWidget
   lv_point_t barPoints[BAR_COUNT][2];
   lv_obj_t* ladder[6] = {nullptr};
   lv_obj_t* reticle[3] = {nullptr};
+  lv_obj_t* fixedScalePointer = nullptr;
+  lv_point_t fixedScalePointerPoints[4];
   StaticText* statusLabel = nullptr;
   Window* statusBadge = nullptr;
   StaticText* rollLabel = nullptr;
@@ -1283,6 +1333,8 @@ class GimbalControlWidget : public DedsecWindowWidget
     for (uint8_t i = 0; i < 2; ++i) {
       if (boxes[i])
         lv_obj_set_style_border_color(boxes[i], accent, LV_PART_MAIN);
+      if (stickPointers[i])
+        etx_line_color_from_flags(stickPointers[i], accentColor);
       if (markers[i]) etx_bg_color_from_flags(markers[i], accentColor);
       for (uint8_t dot = 0; dot < TRAIL_POINTS; ++dot)
         if (trailDots[i][dot])
@@ -1302,6 +1354,7 @@ class GimbalControlWidget : public DedsecWindowWidget
   static constexpr coord_t TRAIL_MIN_MOVE = 2;
   static constexpr tmr10ms_t TRAIL_SAMPLE_PERIOD = 5;
   static constexpr tmr10ms_t TRAIL_LIFETIME = 60;
+  static constexpr coord_t POINTER_SIZE = 8;
 
   void buildBody() override
   {
@@ -1379,6 +1432,23 @@ class GimbalControlWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(boxes[index], 1, LV_PART_MAIN);
     lv_obj_clear_flag(boxes[index], LV_OBJ_FLAG_CLICKABLE);
 
+    boxX[index] = x;
+    boxY[index] = y;
+    stickPointers[index] = lv_line_create(lvobj);
+    lv_obj_set_style_line_width(stickPointers[index], 1, LV_PART_MAIN);
+    if (index == 0) {
+      pointerPoints[index][0] = {0, 0};
+      pointerPoints[index][1] = {POINTER_SIZE, POINTER_SIZE / 2};
+      pointerPoints[index][2] = {0, POINTER_SIZE};
+      pointerPoints[index][3] = {0, 0};
+    } else {
+      pointerPoints[index][0] = {POINTER_SIZE, 0};
+      pointerPoints[index][1] = {0, POINTER_SIZE / 2};
+      pointerPoints[index][2] = {POINTER_SIZE, POINTER_SIZE};
+      pointerPoints[index][3] = {POINTER_SIZE, 0};
+    }
+    lv_line_set_points(stickPointers[index], pointerPoints[index], 4);
+
     const lv_coord_t center = gimbalSize / 2;
     const lv_coord_t guideLength =
         min((coord_t)6, (coord_t)(gimbalSize / 6));
@@ -1444,6 +1514,15 @@ class GimbalControlWidget : public DedsecWindowWidget
     const coord_t x = center + horizontal * range / RESX;
     const coord_t y = center - vertical * range / RESX;
     lv_obj_set_pos(markers[index], x, y);
+    const coord_t pointerX =
+        index == 0
+            ? std::max<coord_t>(PAD_SMALL,
+                                boxX[index] - POINTER_SIZE - 1)
+            : std::min<coord_t>(width() - PAD_SMALL - POINTER_SIZE,
+                                boxX[index] + gimbalSize + 1);
+    const coord_t pointerY = boxY[index] + y + MARKER_SIZE / 2 -
+                             POINTER_SIZE / 2;
+    lv_obj_set_pos(stickPointers[index], pointerX, pointerY);
     updateTrail(index, x + MARKER_SIZE / 2, y + MARKER_SIZE / 2);
   }
 
@@ -1493,12 +1572,16 @@ class GimbalControlWidget : public DedsecWindowWidget
   Window* monitorBadge = nullptr;
   StaticText* monitorLabel = nullptr;
   lv_obj_t* boxes[2] = {nullptr};
+  lv_obj_t* stickPointers[2] = {nullptr};
   lv_obj_t* crossLines[2][2] = {{nullptr}};
   lv_obj_t* edgeTickLines[2][4] = {{nullptr}};
   lv_obj_t* trailDots[2][TRAIL_POINTS] = {{nullptr}};
   lv_obj_t* markers[2] = {nullptr};
   lv_point_t crossPoints[2][2][2];
   lv_point_t edgeTickPoints[2][4][2];
+  lv_point_t pointerPoints[2][4];
+  coord_t boxX[2] = {0};
+  coord_t boxY[2] = {0};
   TrailSample trailSamples[2][TRAIL_POINTS];
   tmr10ms_t lastTrailSample[2] = {0};
 
