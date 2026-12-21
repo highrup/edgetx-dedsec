@@ -61,7 +61,7 @@ BaseDialog::BaseDialog(const char* title,
   etx_solid_bg(content->getLvObj(), COLOR_THEME_PRIMARY1_INDEX);
   if (dedsecWindowStyle) {
     // Keep child backgrounds inside the frame so they cannot cover the right edge.
-    content->padAll(1);
+    content->padAll(PAD_TINY);
     lv_obj_set_style_border_side(content->getLvObj(), LV_BORDER_SIDE_FULL, LV_PART_MAIN);
     lv_obj_set_style_border_width(content->getLvObj(), 1, LV_PART_MAIN);
     lv_obj_set_style_border_color(content->getLvObj(), lv_color_white(), LV_PART_MAIN);
