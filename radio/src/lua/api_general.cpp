@@ -56,6 +56,12 @@ static bool luaTextInputActive = false;
 static bool luaTextInputReady = false;
 static bool luaTextInputCancelled = false;
 static std::string luaTextInputResult;
+static bool luaConfirmationActive = false;
+static bool luaConfirmationReady = false;
+static bool luaConfirmationAccepted = false;
+static bool luaChoiceActive = false;
+static bool luaChoiceReady = false;
+static int luaChoiceResult = 0;
 
 /*luadoc
 @function popupTextInput(title, value, length)
@@ -2098,46 +2104,78 @@ Run function (key pressed)
 static int luaPopupConfirmation(lua_State * L)
 {
 #if defined(COLORLCD)
-  // necessary to run the LUA pop-ups
-  uint8_t     warningType     = 0;
-  bool        warningResult   = false;
-  const char* warningText     = nullptr;
-  const char* warningInfoText = nullptr;
+  if (luaConfirmationReady) {
+    luaConfirmationReady = false;
+    lua_pushstring(L, luaConfirmationAccepted ? "OK" : "CANCEL");
+    return 1;
+  }
+
+  if (!luaConfirmationActive) {
+    const char* title = nullptr;
+    const char* message = nullptr;
+    if (lua_isnone(L, 3)) {
+      // Deprecated two-argument form: (title, event).
+      title = luaL_checkstring(L, 1);
+    } else {
+      title = luaL_checkstring(L, 1);
+      message = luaL_checkstring(L, 2);
+    }
+    luaConfirmationActive = true;
+    new ConfirmDialog(title, message,
+        []() {
+          luaConfirmationAccepted = true;
+          luaConfirmationReady = true;
+          luaConfirmationActive = false;
+        },
+        []() {
+          luaConfirmationAccepted = false;
+          luaConfirmationReady = true;
+          luaConfirmationActive = false;
+        });
+  }
+
+  lua_pushnil(L);
+  return 1;
+#else
+  event_t event = luaL_optinteger(L, 3, 0);
+  runPopupWarning(event);
+  lua_pushnil(L);
+  return 1;
 #endif
-
-  warningType = WARNING_TYPE_CONFIRM;
-  event_t event;
-
-  if (lua_isnone(L, 3)) {
-    // only two args: deprecated mode
-    warningText = luaL_checkstring(L, 1);
-    event = luaL_checkinteger(L, 2);
-  }
-  else {
-    warningText = luaL_checkstring(L, 1);
-    warningInfoText = luaL_checkstring(L, 2);
-    event = luaL_optinteger(L, 3, 0);
-  }
+}
 
 #if defined(COLORLCD)
-  if (StandaloneLuaWindow::instance()->displayPopup(event, warningType, warningText,
-                                                    warningInfoText, warningResult)) {
-    warningText = nullptr;
-  }
-#else
-  runPopupWarning(event);
-#endif
+/*luadoc
+@function popupMenu(title, first, second)
 
-  if (!warningText) {
-    lua_pushstring(L, warningResult ? "OK" : "CANCEL");
-  }
-  else {
-    warningText = nullptr;
-    lua_pushnil(L);
+Open the native DedSec styled choice window. Returns 1 for the first item,
+0 when dismissed, or nil while the window is open. The second item is shown
+disabled as a future help entry.
+*/
+static int luaPopupMenu(lua_State* L)
+{
+  if (luaChoiceReady) {
+    luaChoiceReady = false;
+    lua_pushinteger(L, luaChoiceResult);
+    return 1;
   }
 
+  if (!luaChoiceActive) {
+    const char* title = luaL_checkstring(L, 1);
+    const char* first = luaL_checkstring(L, 2);
+    const char* second = luaL_checkstring(L, 3);
+    luaChoiceActive = true;
+    new ChoiceDialog(title, first, second, [](int choice) {
+      luaChoiceResult = choice;
+      luaChoiceReady = true;
+      luaChoiceActive = false;
+    });
+  }
+
+  lua_pushnil(L);
   return 1;
 }
+#endif
 
 /*luadoc
 @function defaultStick(channel)
@@ -3408,6 +3446,7 @@ LROT_BEGIN(etxlib, NULL, 0)
   LROT_FUNCENTRY( popupConfirmation, luaPopupConfirmation )
 #if defined(COLORLCD)
   LROT_FUNCENTRY( popupTextInput, luaPopupTextInput )
+  LROT_FUNCENTRY( popupMenu, luaPopupMenu )
 #endif
   LROT_FUNCENTRY( defaultStick, luaDefaultStick )
   LROT_FUNCENTRY( defaultChannel, luaDefaultChannel )
