@@ -59,22 +59,31 @@ static void drawFilledPointer(lv_event_t* event)
   const coord_t height = lv_obj_get_height(pointer);
   if (width < 2 || height < 2) return;
 
-  lv_draw_rect_dsc_t fill;
-  lv_draw_rect_dsc_init(&fill);
-  fill.bg_color = lv_color_white();
-  fill.bg_opa = LV_OPA_COVER;
-  fill.border_opa = LV_OPA_TRANSP;
+  auto drawTriangle = [&](coord_t x, coord_t y, coord_t w, coord_t h,
+                          lv_color_t color) {
+    if (w < 2 || h < 2) return;
+    lv_draw_rect_dsc_t fill;
+    lv_draw_rect_dsc_init(&fill);
+    fill.bg_color = color;
+    fill.bg_opa = LV_OPA_COVER;
+    fill.border_opa = LV_OPA_TRANSP;
 
-  const coord_t halfHeight = std::max<coord_t>(1, (height - 1) / 2);
-  for (coord_t y = 0; y < height; ++y) {
-    const coord_t distanceFromTip = std::min(y, height - 1 - y);
-    const coord_t extent = (width - 1) * distanceFromTip / halfHeight;
-    const coord_t left = *pointRight ? 0 : width - 1 - extent;
-    const coord_t right = *pointRight ? extent : width - 1;
-    lv_area_t row = {area.x1 + left, area.y1 + y,
-                     area.x1 + right, area.y1 + y};
-    lv_draw_rect(drawCtx, &fill, &row);
-  }
+    const coord_t halfHeight = std::max<coord_t>(1, (h - 1) / 2);
+    for (coord_t row = 0; row < h; ++row) {
+      const coord_t distanceFromTip = std::min(row, h - 1 - row);
+      const coord_t extent = (w - 1) * distanceFromTip / halfHeight;
+      const coord_t left = *pointRight ? 0 : w - 1 - extent;
+      const coord_t right = *pointRight ? extent : w - 1;
+      lv_area_t span = {area.x1 + x + left, area.y1 + y + row,
+                        area.x1 + x + right, area.y1 + y + row};
+      lv_draw_rect(drawCtx, &fill, &span);
+    }
+  };
+
+  // Keep the 7x7 outer footprint, with a one-pixel black edge around the
+  // narrower 5x5 white pointer (2px total reduction across each dimension).
+  drawTriangle(0, 0, width, height, lv_color_black());
+  drawTriangle(1, 1, width - 2, height - 2, lv_color_white());
 }
 
 static void drawFilledLocationArrow(lv_event_t* event)
@@ -652,6 +661,13 @@ class LastLocationWidget : public DedsecWindowWidget
               arrowTop + (bottomLimit - arrowTop - arrowHeight) / 2;
           lv_obj_set_pos(locationArrow, PAD_SMALL + 4, arrowY);
           lv_obj_set_size(locationArrow, 13, arrowHeight + 1);
+          lv_obj_set_style_transform_pivot_x(locationArrow, 6,
+                                             LV_PART_MAIN);
+          lv_obj_set_style_transform_pivot_y(
+              locationArrow, (arrowHeight + 1) / 2, LV_PART_MAIN);
+          lv_obj_set_style_transform_angle(locationArrow,
+                                           lastHeadingDegrees * 10,
+                                           LV_PART_MAIN);
           lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
           lv_obj_move_foreground(locationArrow);
         } else {
@@ -671,9 +687,14 @@ class LastLocationWidget : public DedsecWindowWidget
     auto widgetData = getPersistentData();
     const mixsrc_t latitude = widgetData->options[4].value.unsignedValue;
     const mixsrc_t longitude = widgetData->options[5].value.unsignedValue;
+    const mixsrc_t heading = widgetData->options[6].value.unsignedValue;
     if (gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude)) {
       lastLatitude = gpsCoordinateText(latitude, true);
       lastLongitude = gpsCoordinateText(longitude, false);
+      if (sourceIsLive(heading)) {
+        lastHeadingDegrees = sourceDisplayValue(heading) % 360;
+        if (lastHeadingDegrees < 0) lastHeadingDegrees += 360;
+      }
       lastFixTime = get_tmr10ms();
       hasFix = true;
     }
@@ -717,6 +738,7 @@ class LastLocationWidget : public DedsecWindowWidget
   }
 
   bool hasFix = false;
+  int32_t lastHeadingDegrees = 0;
   tmr10ms_t lastFixTime = 0;
   std::string lastLatitude;
   std::string lastLongitude;
@@ -734,6 +756,7 @@ const WidgetOption LastLocationWidget::options[] = {
      COLOR2FLAGS(COLOR_THEME_PRIMARY2_INDEX)},
     {"Latitude", WidgetOption::Source, MIXSRC_NONE},
     {"Longitude", WidgetOption::Source, MIXSRC_NONE},
+    {"Heading", WidgetOption::Source, MIXSRC_NONE},
     {nullptr, WidgetOption::Bool}};
 
 class AttitudeWidget : public DedsecWindowWidget
