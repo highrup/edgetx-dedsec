@@ -218,8 +218,14 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
 
   // The future docs row is plain text, so it stays black and cannot receive
   // focus or inherit the disabled button's filled background.
-  new StaticText(form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT},
-                 second, COLOR_THEME_DISABLED_INDEX, CENTERED);
+  auto docsRow = new Window(
+      form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT});
+  docsRow->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_ZERO, LV_PCT(100),
+                         EdgeTxStyles::UI_ELEMENT_HEIGHT);
+  lv_obj_set_flex_align(docsRow->getLvObj(), LV_FLEX_ALIGN_CENTER,
+                        LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
+                 COLOR_THEME_DISABLED_INDEX, CENTERED);
 }
 
 void ChoiceDialog::onCancel()
