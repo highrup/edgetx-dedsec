@@ -86,6 +86,42 @@ static void drawFilledPointer(lv_event_t* event)
   drawTriangle(1, 1, width - 2, height - 2, lv_color_white());
 }
 
+static void drawFilledDownPointer(lv_event_t* event)
+{
+  lv_draw_ctx_t* drawCtx = lv_event_get_draw_ctx(event);
+  if (!drawCtx) return;
+
+  lv_obj_t* pointer = lv_event_get_target(event);
+  lv_area_t area;
+  lv_obj_get_coords(pointer, &area);
+  const coord_t width = lv_obj_get_width(pointer);
+  const coord_t height = lv_obj_get_height(pointer);
+  if (width < 2 || height < 2) return;
+
+  auto drawTriangle = [&](coord_t x, coord_t y, coord_t w, coord_t h,
+                          lv_color_t color) {
+    if (w < 2 || h < 2) return;
+    lv_draw_rect_dsc_t fill;
+    lv_draw_rect_dsc_init(&fill);
+    fill.bg_color = color;
+    fill.bg_opa = LV_OPA_COVER;
+    fill.border_opa = LV_OPA_TRANSP;
+
+    const coord_t center = (w - 1) / 2;
+    for (coord_t row = 0; row < h; ++row) {
+      const coord_t extent = (w - 1) * (h - 1 - row) / (h - 1);
+      const coord_t left = center - extent / 2;
+      const coord_t right = left + extent;
+      lv_area_t span = {area.x1 + x + left, area.y1 + y + row,
+                        area.x1 + x + right, area.y1 + y + row};
+      lv_draw_rect(drawCtx, &fill, &span);
+    }
+  };
+
+  drawTriangle(0, 0, width, height, lv_color_black());
+  drawTriangle(1, 1, width - 2, height - 2, lv_color_white());
+}
+
 static void drawFilledLocationArrow(lv_event_t* event)
 {
   lv_draw_ctx_t* drawCtx = lv_event_get_draw_ctx(event);
@@ -98,31 +134,56 @@ static void drawFilledLocationArrow(lv_event_t* event)
   const coord_t height = lv_obj_get_height(arrow);
   if (width < 2 || height < 3) return;
 
+  const auto* headingPtr =
+      static_cast<const int32_t*>(lv_event_get_user_data(event));
+  const int32_t heading = headingPtr ? *headingPtr : 0;
+  constexpr float DEG_TO_RAD = 0.01745329251994329577f;
+  const float radians = heading * DEG_TO_RAD;
+  const float cosine = cosf(radians);
+  const float sine = sinf(radians);
+  const float centerX = (width - 1) / 2.0f;
+  const float centerY = (height - 1) / 2.0f;
+
   lv_draw_rect_dsc_t fill;
   lv_draw_rect_dsc_init(&fill);
   fill.bg_color = lv_color_white();
   fill.bg_opa = LV_OPA_COVER;
   fill.border_opa = LV_OPA_TRANSP;
 
-  const coord_t center = width / 2;
-  const coord_t notchY = height * 10 / 14;
-  for (coord_t y = 0; y < height; ++y) {
+  auto insideArrow = [&](int32_t x, int32_t y) {
+    if (x < 0 || y < 0 || x >= width || y >= height) return false;
+    const coord_t center = width / 2;
+    const coord_t notchY = height * 10 / 14;
     const coord_t outerLeft = center * (height - y) / height;
     const coord_t outerRight = center + (width - center) * y / height;
-    auto drawSpan = [&](coord_t left, coord_t right) {
-      if (right < left) return;
-      lv_area_t row = {area.x1 + left, area.y1 + y,
-                       area.x1 + right, area.y1 + y};
-      lv_draw_rect(drawCtx, &fill, &row);
-    };
-    if (y <= notchY || notchY >= height - 1) {
-      drawSpan(outerLeft, outerRight);
-    } else {
-      const coord_t innerLeft = center * (height - y) / (height - notchY);
-      const coord_t innerRight =
-          center + (width - center) * (y - notchY) / (height - notchY);
-      drawSpan(outerLeft, innerLeft);
-      drawSpan(innerRight, outerRight);
+    if (y <= notchY || notchY >= height - 1)
+      return x >= outerLeft && x <= outerRight;
+
+    const coord_t innerLeft = center * (height - y) / (height - notchY);
+    const coord_t innerRight =
+        center + (width - center) * (y - notchY) / (height - notchY);
+    return (x >= outerLeft && x <= innerLeft) ||
+           (x >= innerRight && x <= outerRight);
+  };
+
+  // Rotate the arrow pixels in place. LVGL object transforms do not rotate
+  // the rectangles emitted by this custom draw callback.
+  for (coord_t y = 0; y < height; ++y) {
+    coord_t spanStart = -1;
+    for (coord_t x = 0; x < width; ++x) {
+      const float dx = x - centerX;
+      const float dy = y - centerY;
+      const int32_t sourceX = lroundf(cosine * dx + sine * dy + centerX);
+      const int32_t sourceY = lroundf(-sine * dx + cosine * dy + centerY);
+      const bool filled = insideArrow(sourceX, sourceY);
+      if (filled && spanStart < 0) spanStart = x;
+      if ((!filled || x == width - 1) && spanStart >= 0) {
+        const coord_t spanEnd = filled && x == width - 1 ? x : x - 1;
+        lv_area_t row = {area.x1 + spanStart, area.y1 + y,
+                         area.x1 + spanEnd, area.y1 + y};
+        lv_draw_rect(drawCtx, &fill, &row);
+        spanStart = -1;
+      }
     }
   }
 }
@@ -661,13 +722,6 @@ class LastLocationWidget : public DedsecWindowWidget
               arrowTop + (bottomLimit - arrowTop - arrowHeight) / 2;
           lv_obj_set_pos(locationArrow, PAD_SMALL + 4, arrowY);
           lv_obj_set_size(locationArrow, 13, arrowHeight + 1);
-          lv_obj_set_style_transform_pivot_x(locationArrow, 6,
-                                             LV_PART_MAIN);
-          lv_obj_set_style_transform_pivot_y(
-              locationArrow, (arrowHeight + 1) / 2, LV_PART_MAIN);
-          lv_obj_set_style_transform_angle(locationArrow,
-                                           lastHeadingDegrees * 10,
-                                           LV_PART_MAIN);
           lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
           lv_obj_move_foreground(locationArrow);
         } else {
@@ -733,7 +787,7 @@ class LastLocationWidget : public DedsecWindowWidget
     lv_obj_set_style_border_width(locationArrow, 0, LV_PART_MAIN);
     lv_obj_clear_flag(locationArrow, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(locationArrow, drawFilledLocationArrow,
-                        LV_EVENT_DRAW_POST, nullptr);
+                        LV_EVENT_DRAW_POST, &lastHeadingDegrees);
     lv_obj_add_flag(locationArrow, LV_OBJ_FLAG_HIDDEN);
   }
 
@@ -1532,6 +1586,15 @@ class GimbalControlWidget : public DedsecWindowWidget
     lv_obj_add_event_cb(stickPointers[index], drawFilledPointer,
                         LV_EVENT_DRAW_POST, &pointerPointsRight[index]);
 
+    topPointers[index] = lv_obj_create(lvobj);
+    lv_obj_set_size(topPointers[index], POINTER_SIZE + 1,
+                    POINTER_SIZE + 1);
+    lv_obj_set_style_bg_opa(topPointers[index], LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(topPointers[index], 0, LV_PART_MAIN);
+    lv_obj_clear_flag(topPointers[index], LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(topPointers[index], drawFilledDownPointer,
+                        LV_EVENT_DRAW_POST, nullptr);
+
     const lv_coord_t center = gimbalSize / 2;
     const lv_coord_t guideLength =
         min((coord_t)6, (coord_t)(gimbalSize / 6));
@@ -1606,6 +1669,18 @@ class GimbalControlWidget : public DedsecWindowWidget
     const coord_t pointerY = boxY[index] + y + MARKER_SIZE / 2 -
                              POINTER_SIZE / 2;
     lv_obj_set_pos(stickPointers[index], pointerX, pointerY);
+
+    const coord_t topPointerWidth = POINTER_SIZE + 1;
+    const coord_t topPointerMinX = boxX[index] + 1;
+    const coord_t topPointerMaxX =
+        boxX[index] + gimbalSize - topPointerWidth - 1;
+    const coord_t topPointerX = std::max<coord_t>(
+        topPointerMinX,
+        std::min<coord_t>(topPointerMaxX,
+                          boxX[index] + x + MARKER_SIZE / 2 -
+                              POINTER_SIZE / 2));
+    const coord_t topPointerY = boxY[index] - POINTER_SIZE - 3;
+    lv_obj_set_pos(topPointers[index], topPointerX, topPointerY);
     updateTrail(index, x + MARKER_SIZE / 2, y + MARKER_SIZE / 2);
   }
 
@@ -1656,6 +1731,7 @@ class GimbalControlWidget : public DedsecWindowWidget
   StaticText* monitorLabel = nullptr;
   lv_obj_t* boxes[2] = {nullptr};
   lv_obj_t* stickPointers[2] = {nullptr};
+  lv_obj_t* topPointers[2] = {nullptr};
   lv_obj_t* crossLines[2][2] = {{nullptr}};
   lv_obj_t* edgeTickLines[2][4] = {{nullptr}};
   lv_obj_t* trailDots[2][TRAIL_POINTS] = {{nullptr}};
