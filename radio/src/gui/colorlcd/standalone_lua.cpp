@@ -323,7 +323,7 @@ void StandaloneLuaWindow::popupPaint(BitmapBuffer* dc, coord_t x, coord_t y, coo
   dc->drawSolidFilledRect(x + 1, y + headerHeight - 1, w - 2, 1, white);
   const coord_t textY = y + (headerHeight - getFontHeight(FONT(STD))) / 2;
   if (text) dc->drawText(x + inset, textY, text, white);
-  dc->drawText(x + w - inset - getTextWidth("X", FONT(STD)), textY, "X", white);
+  dc->drawText(x + w - inset - getTextWidth("X", 0, FONT(STD)), textY, "X", white);
 
   // The caller's message is rendered unchanged below the title bar.
   if (info) {
