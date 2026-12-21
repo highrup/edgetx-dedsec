@@ -307,8 +307,9 @@ void StandaloneLuaWindow::popupPaint(BitmapBuffer* dc, coord_t x, coord_t y, coo
                                      const char* text, const char* info)
 {
   // DedSec monochrome popup: retain the existing geometry and Lua arguments.
-  const auto black = RGB(0, 0, 0);
-  const auto white = RGB(255, 255, 255);
+  // BitmapBuffer drawing functions take LcdFlags, not raw RGB565 values.
+  const LcdFlags black = COLOR_BLACK;
+  const LcdFlags white = COLOR_WHITE;
   const coord_t headerHeight = POPUP_HEADER_HEIGHT;
   const coord_t inset = PAD_SMALL;
 
