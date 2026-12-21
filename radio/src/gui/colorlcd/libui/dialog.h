@@ -37,6 +37,9 @@ class BaseDialog : public ModalWindow
              lv_coord_t width = DIALOG_DEFAULT_WIDTH,
              lv_coord_t maxHeight = DIALOG_DEFAULT_HEIGHT,
              bool flexLayout = true);
+  BaseDialog(const char* title, bool closeIfClickedOutside,
+             lv_coord_t width, lv_coord_t maxHeight, bool flexLayout,
+             bool dedsecWindowStyle);
 
   void setTitle(const char* title);
 
