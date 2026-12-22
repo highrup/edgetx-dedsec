@@ -874,30 +874,30 @@ class AttitudeWidget : public DedsecWindowWidget
 
     setHorizonLine(horizonPoints, cx, cy, HORIZON_HALF_W, cs, sn);
     lv_line_set_points(horizon, horizonPoints, 2);
-    // Dotted lower attitude arc, attached to the moving zero-pitch line.
+    // Dotted upper attitude arc, attached to the moving zero-pitch line.
     // Use the same roll rotation and pitch translation as the horizon.
     for (uint8_t i = 0; i < ARC_DOT_COUNT; ++i) {
       const float theta = 3.14159265f * i / (ARC_DOT_COUNT - 1);
       // A true semicircle: equal horizontal and vertical radii.
       // Endpoints intersect the moving zero-pitch line between the 0 and 20 markers.
       const float localX = -cosf(theta) * ARC_RADIUS;
-      const float localY = sinf(theta) * ARC_RADIUS;
+      const float localY = -sinf(theta) * ARC_RADIUS;
       const float x = cx + localX * cs - localY * sn;
       const float y = cy + localX * sn + localY * cs;
       arcPoints[i][0] = {(lv_coord_t)x, (lv_coord_t)y};
       arcPoints[i][1] = {(lv_coord_t)(x + 1), (lv_coord_t)y};
       lv_line_set_points(arcDots[i], arcPoints[i], 2);
     }
-    // Upper semicircle: clock-style radial ticks, anchored on the same
-    // circle as the lower dots. The first tick on either side of the
-    // horizon is short; lengths alternate toward twelve o'clock.
+    // Lower semicircle: clock-style radial ticks, anchored on the same
+    // 72-pixel circle as the upper dots. The first tick on either side
+    // of the horizon is short; lengths alternate toward six o'clock.
     for (uint8_t side = 0; side < 2; ++side) {
       for (uint8_t i = 0; i < BAR_COUNT_PER_SIDE; ++i) {
         const uint8_t index = side * BAR_COUNT_PER_SIDE + i;
         const float theta = 3.14159265f * (i + 1) /
                             (2 * BAR_COUNT_PER_SIDE + 1);
         const float radialX = (side == 0 ? -1.0f : 1.0f) * cosf(theta);
-        const float radialY = -sinf(theta);
+        const float radialY = sinf(theta);
         const float barHeight = (i % 2 == 0) ? BAR_SHORT_H : BAR_LONG_H;
         const float localX = radialX * ARC_RADIUS;
         const float localY = radialY * ARC_RADIUS;
