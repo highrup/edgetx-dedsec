@@ -2146,11 +2146,11 @@ static int luaPopupConfirmation(lua_State * L)
 
 #if defined(COLORLCD)
 /*luadoc
-@function popupMenu(title, first, second)
+@function popupMenu(title, first, second, secondEnabled)
 
-Open the native DedSec styled choice window. Returns 1 for the first item,
-0 when dismissed, or nil while the window is open. The second item is shown
-disabled as a future help entry.
+Open the native DedSec styled choice window. Returns 1 or 2 for a selected
+item, 0 when dismissed, or nil while the window is open. The second item is
+selectable unless secondEnabled is false.
 */
 static int luaPopupMenu(lua_State* L)
 {
@@ -2164,8 +2164,9 @@ static int luaPopupMenu(lua_State* L)
     const char* title = luaL_checkstring(L, 1);
     const char* first = luaL_checkstring(L, 2);
     const char* second = luaL_checkstring(L, 3);
+    const bool secondEnabled = lua_gettop(L) < 4 || lua_toboolean(L, 4);
     luaChoiceActive = true;
-    new ChoiceDialog(title, first, second, [](int choice) {
+    new ChoiceDialog(title, first, second, secondEnabled, [](int choice) {
       luaChoiceResult = choice;
       luaChoiceReady = true;
       luaChoiceActive = false;

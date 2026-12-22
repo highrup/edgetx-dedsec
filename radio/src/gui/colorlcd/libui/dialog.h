@@ -137,7 +137,7 @@ class ChoiceDialog : public BaseDialog
 {
  public:
   ChoiceDialog(const char* title, const char* first, const char* second,
-               std::function<void(int)> choiceHandler);
+               bool secondEnabled, std::function<void(int)> choiceHandler);
 
  protected:
   std::function<void(int)> choiceHandler;

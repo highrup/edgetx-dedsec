@@ -205,6 +205,7 @@ void ConfirmDialog::onCancel()
 
 ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                            const char* second,
+                           bool secondEnabled,
                            std::function<void(int)> choiceHandler) :
     BaseDialog(title, false, DIALOG_DEFAULT_WIDTH, DIALOG_DEFAULT_HEIGHT, true,
                true),
@@ -216,16 +217,23 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     return 0;
   });
 
-  // The future docs row is plain text, so it stays black and cannot receive
-  // focus or inherit the disabled button's filled background.
-  auto docsRow = new Window(
-      form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT});
-  docsRow->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_ZERO, LV_PCT(100),
-                         EdgeTxStyles::UI_ELEMENT_HEIGHT);
-  lv_obj_set_flex_align(docsRow->getLvObj(), LV_FLEX_ALIGN_CENTER,
-                        LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
-                 COLOR_THEME_DISABLED_INDEX, CENTERED);
+  if (secondEnabled) {
+    new TextButton(form, {0, 0, LV_PCT(100), 0}, second, [this]() -> uint8_t {
+      this->closeWindow();
+      if (this->choiceHandler) this->choiceHandler(2);
+      return 0;
+    });
+  } else {
+    // The future docs row stays plain gray text and cannot receive focus.
+    auto docsRow = new Window(
+        form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT});
+    docsRow->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_ZERO, LV_PCT(100),
+                           EdgeTxStyles::UI_ELEMENT_HEIGHT);
+    lv_obj_set_flex_align(docsRow->getLvObj(), LV_FLEX_ALIGN_CENTER,
+                          LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
+                   COLOR_THEME_DISABLED_INDEX, CENTERED);
+  }
 }
 
 void ChoiceDialog::onCancel()
