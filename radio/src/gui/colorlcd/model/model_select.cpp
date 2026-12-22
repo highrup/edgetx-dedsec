@@ -197,9 +197,7 @@ class ModelButton : public Button
   {
     coord_t w = width() - PAD_SMALL * 2;
     coord_t h = height() - PAD_SMALL * 2;
-    std::string errorMsg = "(";
-    errorMsg += STR_NO_PICTURE;
-    errorMsg += ")";
+    std::string errorMsg = "[ no image]";
     LcdFlags font = (modelLayouts[layout].font == FONT(STD)) ? FONT(XS) : FONT(XXS);
     noImageLabel = new StaticText(
         this, {PAD_TINY, h / 2, w, getFontHeight(font)}, errorMsg,

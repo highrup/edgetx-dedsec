@@ -385,7 +385,7 @@ class SystemStatusWidget : public DedsecWindowWidget
     armedLabel->setText(armed ? "[ ARMED ]" : "  ARMED  ");
     telemetryLabel->setText(telemetry ? "[ TELEMETRY ]" : "  TELEMETRY  ");
     connectedLabel->setText(telemetry ? "[ CONNECTED ]" : "  CONNECTED  ");
-    buzzerLabel->setText(buzzer ? "[ PINGING ]" : "  PINGING  ");
+    buzzerLabel->setText(buzzer ? "[ WARNING ]" : "  WARNING  ");
     gpsLabel->setText(gps ? "[ GPS ]" : "  GPS  ");
   }
 
@@ -1391,7 +1391,7 @@ class GimbalControlWidget : public DedsecWindowWidget
     if (pilotBackground) pilotBackground->setIcon(pilotFrame);
 
     static const char* modeNames[] = {
-        "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ PINGING QUAD ]",
+        "[ CRASHED ]", "[ RESCUE INITIATED ]", "[ ALARM TRIGGERED ]",
         "[ SURVEILLANCE ]", "[ ANGLE MODE ]", "[ HORIZON MODE ]"};
     static const uint8_t modeOptionIndexes[] = {6, 7, 8, 11, 10, 9};
     const char* activeMode = pitModeActive ? "[ TRANSMISSION LOST ]" : nullptr;
