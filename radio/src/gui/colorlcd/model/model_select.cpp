@@ -120,6 +120,8 @@ class ModelButton : public Button
         lv_obj_clear_state(modelName->getLvObj(), LV_STATE_USER_1);
     }
 
+    updateNoImageTextColor();
+
     lv_obj_update_layout(lvobj);
   }
 
@@ -166,18 +168,24 @@ class ModelButton : public Button
  protected:
   bool imgLoaded = false;
   bool lastListFocus = false;
+  bool lastNoImageFocus = false;
   uint8_t layout;
   ModelCell *modelCell;
   StaticText* modelName = nullptr;
+  StaticText* noImageLabel = nullptr;
 
   std::function<void()> m_setSelected = nullptr;
 
   void checkEvents() override
   {
     Button::checkEvents();
-    if (!loaded || modelLayouts[layout].hasImage || !modelName) return;
+    if (!loaded) return;
 
-    bool inverted = hasFocus() || checked();
+    const bool inverted = hasFocus() || checked();
+    if (noImageLabel && inverted != lastNoImageFocus)
+      updateNoImageTextColor();
+    if (modelLayouts[layout].hasImage || !modelName) return;
+
     if (inverted == lastListFocus) return;
     lastListFocus = inverted;
     etx_txt_color(modelName->getLvObj(),
@@ -193,8 +201,19 @@ class ModelButton : public Button
     errorMsg += STR_NO_PICTURE;
     errorMsg += ")";
     LcdFlags font = (modelLayouts[layout].font == FONT(STD)) ? FONT(XS) : FONT(XXS);
-    new StaticText(this, {PAD_TINY, h / 2, w, getFontHeight(font)}, errorMsg,
-                  COLOR_THEME_SECONDARY1_INDEX, CENTERED | font);
+    noImageLabel = new StaticText(
+        this, {PAD_TINY, h / 2, w, getFontHeight(font)}, errorMsg,
+        COLOR_THEME_SECONDARY1_INDEX, CENTERED | font);
+  }
+
+  void updateNoImageTextColor()
+  {
+    if (!noImageLabel) return;
+    const bool inverted = hasFocus() || checked();
+    etx_txt_color(noImageLabel->getLvObj(),
+                  inverted ? COLOR_THEME_PRIMARY1_INDEX
+                           : COLOR_THEME_SECONDARY1_INDEX);
+    lastNoImageFocus = inverted;
   }
 
   void onClicked() override
