@@ -539,11 +539,18 @@ class GpsLocatorWidget : public DedsecWindowWidget
     const mixsrc_t heading = widgetData->options[8].value.unsignedValue;
     const bool fix = gpsSourceHasFix(latitude) && gpsSourceHasFix(longitude);
 
-    const std::string latText = gpsCompactCoordinateText(latitude, true);
-    const std::string lonText = gpsCompactCoordinateText(longitude, false);
-    const std::string satText = sourceValueText(satellites);
-    const std::string distText = sourceValueText(distance);
-    const std::string headingText = sourceValueText(heading);
+    // The live locator must not present stale telemetry as current after link
+    // loss.  Last Location owns the persistent cached-fix behavior.
+    const std::string latText =
+        fix ? gpsCompactCoordinateText(latitude, true) : "--";
+    const std::string lonText =
+        fix ? gpsCompactCoordinateText(longitude, false) : "--";
+    const std::string satText =
+        sourceIsLive(satellites) ? sourceValueText(satellites) : "--";
+    const std::string distText =
+        sourceIsLive(distance) ? sourceValueText(distance) : "--";
+    const std::string headingText =
+        sourceIsLive(heading) ? sourceValueText(heading) : "--";
     char text[160];
     static const char* scanningText[] = {
         "  SCANNING", "  SCANNING.", "  SCANNING..", "  SCANNING..."};
@@ -1798,3 +1805,4 @@ DedsecWidgetFactory<LinkAnalyzerWidget> linkAnalyzerWidget(
     "LinkAnal", LinkAnalyzerWidget::options, "Link Analyzer");
 DedsecWidgetFactory<GimbalControlWidget> gimbalControlWidget(
     "GimbalCtl", GimbalControlWidget::options, "Gimbal Control");
+
