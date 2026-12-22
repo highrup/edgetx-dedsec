@@ -2107,8 +2107,8 @@ uint32_t pwrCheck()
           // TODO: abort dialog condition (here, RSSI lost / USB connected)
           const char* detail = nullptr;
           if (message == STR_USB_STILL_CONNECTED) {
-            detail = "don't power off if you're copying,\n"
-                     "corrupted files actually sucks.\n"
+            detail = "don't power off if copying,\n"
+                     "corrupted files suck.\n"
                      "-wr3nch </3";
           } else if (message == STR_MODEL_STILL_POWERED) {
             detail = "model is powered, are you\n"
