@@ -211,18 +211,26 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                true),
     choiceHandler(std::move(choiceHandler))
 {
-  new TextButton(form, {0, 0, LV_PCT(100), 0}, first, [this]() -> uint8_t {
-    this->closeWindow();
-    if (this->choiceHandler) this->choiceHandler(1);
-    return 0;
-  });
+  auto addChoiceButton = [this](const char* text, int choice) {
+    auto button = new TextButton(
+        form, {0, 0, LV_PCT(100), 0}, text, [this, choice]() -> uint8_t {
+          this->closeWindow();
+          if (this->choiceHandler) this->choiceHandler(choice);
+          return 0;
+        });
+    // Choice rows sit inside the dialog frame; suppress the button's own
+    // nested border while retaining its normal focus/highlight treatment.
+    lv_obj_set_style_border_width(button->getLvObj(), 0, LV_PART_MAIN);
+    lv_obj_set_style_border_width(button->getLvObj(), 0,
+                                  LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_border_width(button->getLvObj(), 0,
+                                  LV_PART_MAIN | LV_STATE_PRESSED);
+  };
+
+  addChoiceButton(first, 1);
 
   if (secondEnabled) {
-    new TextButton(form, {0, 0, LV_PCT(100), 0}, second, [this]() -> uint8_t {
-      this->closeWindow();
-      if (this->choiceHandler) this->choiceHandler(2);
-      return 0;
-    });
+    addChoiceButton(second, 2);
   } else {
     // The future docs row stays plain gray text and cannot receive focus.
     auto docsRow = new Window(
