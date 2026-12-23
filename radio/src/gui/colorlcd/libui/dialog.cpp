@@ -206,10 +206,12 @@ void ConfirmDialog::onCancel()
 ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                            const char* second,
                            bool secondEnabled,
-                           std::function<void(int)> choiceHandler) :
+                           std::function<void(int)> choiceHandler,
+                           std::function<void(ChoiceDialog*)> updateHandler) :
     BaseDialog(title, false, DIALOG_DEFAULT_WIDTH, DIALOG_DEFAULT_HEIGHT, true,
                true),
-    choiceHandler(std::move(choiceHandler))
+    choiceHandler(std::move(choiceHandler)),
+    updateHandler(std::move(updateHandler))
 {
   auto addChoiceButton = [this](const char* text, int choice) {
     auto button = new TextButton(
@@ -243,6 +245,12 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
                    COLOR_THEME_DISABLED_INDEX, CENTERED);
   }
+}
+
+void ChoiceDialog::checkEvents()
+{
+  Window::checkEvents();
+  if (!deleted() && updateHandler) updateHandler(this);
 }
 
 void ChoiceDialog::updateChoices(const char* title, const char* first,

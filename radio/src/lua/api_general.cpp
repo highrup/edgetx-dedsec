@@ -22,6 +22,7 @@
 #define LUA_LIB
 
 #include <ctype.h>
+#include <memory>
 #include <stdio.h>
 #include "edgetx.h"
 #include "stamp.h"
@@ -2147,11 +2148,12 @@ static int luaPopupConfirmation(lua_State * L)
 
 #if defined(COLORLCD)
 /*luadoc
-@function popupMenu(title, first, second, secondEnabled)
+@function popupMenu(title, first, second, secondEnabled [, updateCallback])
 
 Open the native DedSec styled choice window. Returns 1 or 2 for a selected
 item, 0 when dismissed, or nil while the window is open. The second item is
-selectable unless secondEnabled is false.
+selectable unless secondEnabled is false. An optional updateCallback returns
+updated title, first item, and second item strings while the dialog is open.
 */
 static int luaPopupMenu(lua_State* L)
 {
@@ -2166,13 +2168,37 @@ static int luaPopupMenu(lua_State* L)
     const char* first = luaL_checkstring(L, 2);
     const char* second = luaL_checkstring(L, 3);
     const bool secondEnabled = lua_gettop(L) < 4 || lua_toboolean(L, 4);
+    std::function<void(ChoiceDialog*)> updateHandler;
+    if (lua_gettop(L) >= 5 && lua_isfunction(L, 5)) {
+      lua_pushvalue(L, 5);
+      auto updaterRef = std::shared_ptr<int>(
+          new int(luaL_ref(L, LUA_REGISTRYINDEX)), [L](int* ref) {
+            luaL_unref(L, LUA_REGISTRYINDEX, *ref);
+            delete ref;
+          });
+      updateHandler = [L, updaterRef](ChoiceDialog* dialog) {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, *updaterRef);
+        if (lua_pcall(L, 0, 3, 0) != LUA_OK) {
+          lua_pop(L, 1);
+          return;
+        }
+        const char* updatedTitle = lua_tostring(L, -3);
+        const char* updatedFirst = lua_tostring(L, -2);
+        const char* updatedSecond = lua_tostring(L, -1);
+        dialog->updateChoices(updatedTitle, updatedFirst, updatedSecond);
+        lua_pop(L, 3);
+      };
+    }
     luaChoiceActive = true;
-    luaChoiceDialog = new ChoiceDialog(title, first, second, secondEnabled, [](int choice) {
-      luaChoiceResult = choice;
-      luaChoiceReady = true;
-      luaChoiceActive = false;
-      luaChoiceDialog = nullptr;
-    });
+    luaChoiceDialog = new ChoiceDialog(
+        title, first, second, secondEnabled,
+        [](int choice) {
+          luaChoiceResult = choice;
+          luaChoiceReady = true;
+          luaChoiceActive = false;
+          luaChoiceDialog = nullptr;
+        },
+        std::move(updateHandler));
   } else if (luaChoiceDialog) {
     const char* title = luaL_checkstring(L, 1);
     const char* first = luaL_checkstring(L, 2);
