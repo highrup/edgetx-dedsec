@@ -24,6 +24,7 @@
 class StaticText;
 class DynamicText;
 class Progress;
+class TextButton;
 
 #define DIALOG_DEFAULT_WIDTH ((coord_t)(LCD_W * 0.8))
 #define DIALOG_DEFAULT_HEIGHT ((coord_t)(LCD_H * 0.8))
@@ -138,9 +139,12 @@ class ChoiceDialog : public BaseDialog
  public:
   ChoiceDialog(const char* title, const char* first, const char* second,
                bool secondEnabled, std::function<void(int)> choiceHandler);
+  void updateChoices(const char* title, const char* first, const char* second);
 
  protected:
   std::function<void(int)> choiceHandler;
+  TextButton* firstButton = nullptr;
+  TextButton* secondButton = nullptr;
   void onCancel() override;
 };
 

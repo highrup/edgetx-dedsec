@@ -225,12 +225,13 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                                   LV_PART_MAIN | LV_STATE_FOCUSED);
     lv_obj_set_style_border_width(button->getLvObj(), 0,
                                   LV_PART_MAIN | LV_STATE_PRESSED);
+    return button;
   };
 
-  addChoiceButton(first, 1);
+  firstButton = addChoiceButton(first, 1);
 
   if (secondEnabled) {
-    addChoiceButton(second, 2);
+    secondButton = addChoiceButton(second, 2);
   } else {
     // The future docs row stays plain gray text and cannot receive focus.
     auto docsRow = new Window(
@@ -242,6 +243,14 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
                    COLOR_THEME_DISABLED_INDEX, CENTERED);
   }
+}
+
+void ChoiceDialog::updateChoices(const char* title, const char* first,
+                                 const char* second)
+{
+  if (title) setTitle(title);
+  if (first && firstButton) firstButton->setText(first);
+  if (second && secondButton) secondButton->setText(second);
 }
 
 void ChoiceDialog::onCancel()

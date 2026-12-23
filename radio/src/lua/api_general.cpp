@@ -62,6 +62,7 @@ static bool luaConfirmationAccepted = false;
 static bool luaChoiceActive = false;
 static bool luaChoiceReady = false;
 static int luaChoiceResult = 0;
+static ChoiceDialog* luaChoiceDialog = nullptr;
 
 /*luadoc
 @function popupTextInput(title, value, length)
@@ -2166,11 +2167,17 @@ static int luaPopupMenu(lua_State* L)
     const char* second = luaL_checkstring(L, 3);
     const bool secondEnabled = lua_gettop(L) < 4 || lua_toboolean(L, 4);
     luaChoiceActive = true;
-    new ChoiceDialog(title, first, second, secondEnabled, [](int choice) {
+    luaChoiceDialog = new ChoiceDialog(title, first, second, secondEnabled, [](int choice) {
       luaChoiceResult = choice;
       luaChoiceReady = true;
       luaChoiceActive = false;
+      luaChoiceDialog = nullptr;
     });
+  } else if (luaChoiceDialog) {
+    const char* title = luaL_checkstring(L, 1);
+    const char* first = luaL_checkstring(L, 2);
+    const char* second = luaL_checkstring(L, 3);
+    luaChoiceDialog->updateChoices(title, first, second);
   }
 
   lua_pushnil(L);
