@@ -792,7 +792,7 @@
 #define TR_SPECTRUM_ANALYSER_EXT       "Spectrum (EXT)"
 #define TR_SPECTRUM_ANALYSER_INT       "Spectrum (INT)"
 #define TR_GHOST_MODULE_CONFIG         "Ghost module config"
-#define TR_GPS_MODEL_LOCATOR           "GPS model locator"
+#define TR_GPS_MODEL_LOCATOR           "GPS LOCATOR_"
 #define TR_GPS_URI_STANDARD            "Standard"
 #define TR_GPS_URI_APPLE_MAPS          "Apple Maps"
 #define TR_REFRESH                     "Refresh"
