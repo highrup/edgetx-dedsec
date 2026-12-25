@@ -52,14 +52,14 @@ class CenteredGpsUriChoice : public Choice
   void centerContentsVertically()
   {
     lv_obj_update_layout(lvobj);
-    const coord_t parentHeight = lv_obj_get_height(lvobj);
+    const coord_t contentHeight = lv_obj_get_content_height(lvobj);
     // Keep ChoiceBase's original horizontal layout; only correct each child Y.
     for (uint32_t i = 0; i < 2; ++i) {
       lv_obj_t* child = lv_obj_get_child(lvobj, i);
       if (!child) continue;
       lv_obj_update_layout(child);
       const coord_t childHeight = lv_obj_get_height(child);
-      lv_obj_set_y(child, (parentHeight - childHeight) / 2);
+      lv_obj_set_y(child, (contentHeight - childHeight) / 2);
     }
   }
 };
