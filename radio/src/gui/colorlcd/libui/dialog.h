@@ -142,6 +142,8 @@ class ChoiceDialog : public BaseDialog
                std::function<void(int)> choiceHandler,
                std::function<void(ChoiceDialog*)> updateHandler = nullptr);
   void updateChoices(const char* title, const char* first, const char* second);
+  void updateChoices(const char* title, const char* first, const char* second,
+                     bool firstEnabled);
   void checkEvents() override;
 
  protected:
@@ -149,8 +151,10 @@ class ChoiceDialog : public BaseDialog
   std::function<void(ChoiceDialog*)> updateHandler;
   TextButton* firstButton = nullptr;
   TextButton* secondButton = nullptr;
+  Window* firstDisabledRow = nullptr;
   StaticText* firstDisabledText = nullptr;
   StaticText* secondDisabledText = nullptr;
+  bool firstEnabled = true;
   void onCancel() override;
 };
 

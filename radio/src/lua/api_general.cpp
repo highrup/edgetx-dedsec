@@ -2153,9 +2153,11 @@ static int luaPopupConfirmation(lua_State * L)
 Open the native DedSec styled choice window. Returns 1 or 2 for a selected
 item, 0 when dismissed, or nil while the window is open. The second item is
 selectable unless secondEnabled is false. The optional updateCallback returns
-updated title, first item, and second item strings while the dialog is open.
+updated title, first item, and second item strings while the dialog is open; it
+may also return a fourth boolean to update whether the first item is enabled.
 The optional sixth argument controls whether the first item is selectable;
-it defaults to true. Existing calls that omit it keep their current behavior.
+it defaults to true and is reevaluated on repeated calls while this dialog is
+open. Existing calls that omit it keep their current behavior.
 */
 static int luaPopupMenu(lua_State* L)
 {
@@ -2181,15 +2183,19 @@ static int luaPopupMenu(lua_State* L)
           });
       updateHandler = [L, updaterRef](ChoiceDialog* dialog) {
         lua_rawgeti(L, LUA_REGISTRYINDEX, *updaterRef);
-        if (lua_pcall(L, 0, 3, 0) != LUA_OK) {
+        if (lua_pcall(L, 0, 4, 0) != LUA_OK) {
           lua_pop(L, 1);
           return;
         }
-        const char* updatedTitle = lua_tostring(L, -3);
-        const char* updatedFirst = lua_tostring(L, -2);
-        const char* updatedSecond = lua_tostring(L, -1);
-        dialog->updateChoices(updatedTitle, updatedFirst, updatedSecond);
-        lua_pop(L, 3);
+        const char* updatedTitle = lua_tostring(L, -4);
+        const char* updatedFirst = lua_tostring(L, -3);
+        const char* updatedSecond = lua_tostring(L, -2);
+        if (lua_isboolean(L, -1))
+          dialog->updateChoices(updatedTitle, updatedFirst, updatedSecond,
+                                lua_toboolean(L, -1));
+        else
+          dialog->updateChoices(updatedTitle, updatedFirst, updatedSecond);
+        lua_pop(L, 4);
       };
     }
     luaChoiceActive = true;
@@ -2206,7 +2212,10 @@ static int luaPopupMenu(lua_State* L)
     const char* title = luaL_checkstring(L, 1);
     const char* first = luaL_checkstring(L, 2);
     const char* second = luaL_checkstring(L, 3);
-    luaChoiceDialog->updateChoices(title, first, second);
+    if (lua_gettop(L) >= 6)
+      luaChoiceDialog->updateChoices(title, first, second, lua_toboolean(L, 6));
+    else
+      luaChoiceDialog->updateChoices(title, first, second);
   }
 
   lua_pushnil(L);

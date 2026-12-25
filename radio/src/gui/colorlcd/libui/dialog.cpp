@@ -230,22 +230,33 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     return button;
   };
 
-  auto addDisabledChoice = [this](const char* text) {
+  auto addDisabledChoice = [this](const char* text, StaticText*& label) {
     auto docsRow = new Window(
         form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT});
     docsRow->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_ZERO, LV_PCT(100),
                            EdgeTxStyles::UI_ELEMENT_HEIGHT);
     lv_obj_set_flex_align(docsRow->getLvObj(), LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    return new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, text,
-                          COLOR_THEME_DISABLED_INDEX, CENTERED);
+    label = new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, text,
+                           COLOR_THEME_DISABLED_INDEX, CENTERED);
+    return docsRow;
   };
 
-  if (firstEnabled) firstButton = addChoiceButton(first, 1);
-  else firstDisabledText = addDisabledChoice(first);
+  // Keep both representations in one list position so Lua can gate the first
+  // choice while the native popup is already open. The disabled representation
+  // remains the same black row with only its label using the disabled gray.
+  firstButton = addChoiceButton(first, 1);
+  firstDisabledRow = addDisabledChoice(first, firstDisabledText);
+  this->firstEnabled = firstEnabled;
+  firstButton->enable(firstEnabled);
+  firstButton->show(firstEnabled);
+  firstDisabledRow->show(!firstEnabled);
 
   if (secondEnabled) secondButton = addChoiceButton(second, 2);
-  else secondDisabledText = addDisabledChoice(second);
+  else {
+    Window* disabledRow = addDisabledChoice(second, secondDisabledText);
+    (void)disabledRow;
+  }
 }
 
 void ChoiceDialog::checkEvents()
@@ -266,6 +277,19 @@ void ChoiceDialog::updateChoices(const char* title, const char* first,
     if (secondButton) secondButton->setText(second);
     else if (secondDisabledText) secondDisabledText->setText(second);
   }
+}
+
+void ChoiceDialog::updateChoices(const char* title, const char* first,
+                                 const char* second, bool enabled)
+{
+  updateChoices(title, first, second);
+  if (firstEnabled == enabled) return;
+  firstEnabled = enabled;
+  if (firstButton) {
+    firstButton->enable(enabled);
+    firstButton->show(enabled);
+  }
+  if (firstDisabledRow) firstDisabledRow->show(!enabled);
 }
 
 void ChoiceDialog::onCancel()
