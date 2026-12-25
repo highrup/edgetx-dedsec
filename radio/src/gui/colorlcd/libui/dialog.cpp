@@ -257,6 +257,11 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     Window* disabledRow = addDisabledChoice(second, secondDisabledText);
     (void)disabledRow;
   }
+
+  // The first button is created before its enabled state is known to LVGL's
+  // focus group. If it is disabled, explicitly focus the first available row.
+  if (!firstEnabled && secondButton)
+    lv_group_focus_obj(secondButton->getLvObj());
 }
 
 void ChoiceDialog::checkEvents()
