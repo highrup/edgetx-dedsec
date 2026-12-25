@@ -38,6 +38,31 @@ static const char* const uriTypePrefixes[RadioGpsTool::URI_TYPE_COUNT] = {
     "guru://show?place=",         // Guru Maps
 };
 
+class CenteredGpsUriChoice : public Choice
+{
+ public:
+  using Choice::Choice;
+
+  void centerSelectedTextVertically()
+  {
+    lv_obj_update_layout(lvobj);
+    lv_obj_update_layout(label);
+    lv_obj_set_y(label, (lv_obj_get_height(lvobj) - lv_obj_get_height(label)) / 2);
+  }
+};
+
+static void addGpsQrCorner(Window* parent, coord_t x, coord_t y,
+                           const lv_point_t* points, coord_t size)
+{
+  lv_obj_t* corner = lv_line_create(parent->getLvObj());
+  lv_obj_set_pos(corner, x, y);
+  lv_obj_set_size(corner, size, size);
+  lv_obj_set_style_line_width(corner, 1, LV_PART_MAIN);
+  lv_obj_set_style_line_color(corner, lv_color_white(), LV_PART_MAIN);
+  lv_line_set_points(corner, points, 3);
+  lv_obj_clear_flag(corner, LV_OBJ_FLAG_CLICKABLE);
+}
+
 uint8_t RadioGpsTool::uriType = RadioGpsTool::URI_GEO_RFC5870;
 
 RadioGpsTool::RadioGpsTool() :
@@ -71,15 +96,34 @@ void RadioGpsTool::buildBody(Window* window)
   if (qrSz < 0) qrSz = 0;
 
   gpsLabel = new StaticText(window, {PAD_LARGE, labelY, LV_SIZE_CONTENT, 0}, "", COLOR_THEME_PRIMARY1_INDEX, FONT(L));
-  gpsQR = new QRCode(window, (window->width() - qrSz) / 2, qrAreaY + (qrAreaH - qrSz) / 2, qrSz, "");
+  const coord_t qrX = (window->width() - qrSz) / 2;
+  const coord_t qrY = qrAreaY + (qrAreaH - qrSz) / 2 - PAD_SMALL;
+  gpsQR = new QRCode(window, qrX, qrY, qrSz, "");
 
-  new Choice(window, {PAD_LARGE, bottomY, CHOICE_W, 0},
-             STR_GPS_URI_TYPES, 0, URI_TYPE_COUNT - 1,
-             [=]() { return uriType; },
-             [=](int value) {
-               uriType = value;
-               refresh();
-             });
+  const coord_t bracketSize = PAD_LARGE;
+  const coord_t bracketGap = PAD_SMALL;
+  static const lv_point_t topLeft[] = {{0, PAD_LARGE}, {0, 0}, {PAD_LARGE, 0}};
+  static const lv_point_t topRight[] = {{0, 0}, {PAD_LARGE, 0}, {PAD_LARGE, PAD_LARGE}};
+  static const lv_point_t bottomRight[] = {{PAD_LARGE, 0}, {PAD_LARGE, PAD_LARGE}, {0, PAD_LARGE}};
+  static const lv_point_t bottomLeft[] = {{PAD_LARGE, PAD_LARGE}, {0, PAD_LARGE}, {0, 0}};
+  addGpsQrCorner(window, qrX - bracketGap - bracketSize,
+                 qrY - bracketGap - bracketSize, topLeft, bracketSize);
+  addGpsQrCorner(window, qrX + qrSz + bracketGap,
+                 qrY - bracketGap - bracketSize, topRight, bracketSize);
+  addGpsQrCorner(window, qrX + qrSz + bracketGap,
+                 qrY + qrSz + bracketGap, bottomRight, bracketSize);
+  addGpsQrCorner(window, qrX - bracketGap - bracketSize,
+                 qrY + qrSz + bracketGap, bottomLeft, bracketSize);
+
+  auto* uriChoice = new CenteredGpsUriChoice(
+      window, {PAD_LARGE, bottomY, CHOICE_W, 0},
+      STR_GPS_URI_TYPES, 0, URI_TYPE_COUNT - 1,
+      [=]() { return uriType; },
+      [=](int value) {
+        uriType = value;
+        refresh();
+      });
+  uriChoice->centerSelectedTextVertically();
 
   new TextButton(window,
                 {window->width() - BTN_SZ - PAD_LARGE * 2, bottomY, BTN_SZ, 0},

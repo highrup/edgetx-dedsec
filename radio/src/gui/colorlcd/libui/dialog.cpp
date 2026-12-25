@@ -205,7 +205,7 @@ void ConfirmDialog::onCancel()
 
 ChoiceDialog::ChoiceDialog(const char* title, const char* first,
                            const char* second,
-                           bool secondEnabled,
+                           bool firstEnabled, bool secondEnabled,
                            std::function<void(int)> choiceHandler,
                            std::function<void(ChoiceDialog*)> updateHandler) :
     BaseDialog(title, false, DIALOG_DEFAULT_WIDTH, DIALOG_DEFAULT_HEIGHT, true,
@@ -230,21 +230,22 @@ ChoiceDialog::ChoiceDialog(const char* title, const char* first,
     return button;
   };
 
-  firstButton = addChoiceButton(first, 1);
-
-  if (secondEnabled) {
-    secondButton = addChoiceButton(second, 2);
-  } else {
-    // The future docs row stays plain gray text and cannot receive focus.
+  auto addDisabledChoice = [this](const char* text) {
     auto docsRow = new Window(
         form, {0, 0, LV_PCT(100), EdgeTxStyles::UI_ELEMENT_HEIGHT});
     docsRow->setFlexLayout(LV_FLEX_FLOW_ROW, PAD_ZERO, LV_PCT(100),
                            EdgeTxStyles::UI_ELEMENT_HEIGHT);
     lv_obj_set_flex_align(docsRow->getLvObj(), LV_FLEX_ALIGN_CENTER,
                           LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, second,
-                   COLOR_THEME_DISABLED_INDEX, CENTERED);
-  }
+    return new StaticText(docsRow, {0, 0, LV_PCT(100), LV_SIZE_CONTENT}, text,
+                          COLOR_THEME_DISABLED_INDEX, CENTERED);
+  };
+
+  if (firstEnabled) firstButton = addChoiceButton(first, 1);
+  else firstDisabledText = addDisabledChoice(first);
+
+  if (secondEnabled) secondButton = addChoiceButton(second, 2);
+  else secondDisabledText = addDisabledChoice(second);
 }
 
 void ChoiceDialog::checkEvents()
@@ -257,8 +258,14 @@ void ChoiceDialog::updateChoices(const char* title, const char* first,
                                  const char* second)
 {
   if (title) setTitle(title);
-  if (first && firstButton) firstButton->setText(first);
-  if (second && secondButton) secondButton->setText(second);
+  if (first) {
+    if (firstButton) firstButton->setText(first);
+    else if (firstDisabledText) firstDisabledText->setText(first);
+  }
+  if (second) {
+    if (secondButton) secondButton->setText(second);
+    else if (secondDisabledText) secondDisabledText->setText(second);
+  }
 }
 
 void ChoiceDialog::onCancel()

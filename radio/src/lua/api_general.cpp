@@ -2148,12 +2148,14 @@ static int luaPopupConfirmation(lua_State * L)
 
 #if defined(COLORLCD)
 /*luadoc
-@function popupMenu(title, first, second, secondEnabled [, updateCallback])
+@function popupMenu(title, first, second, secondEnabled [, updateCallback [, firstEnabled]])
 
 Open the native DedSec styled choice window. Returns 1 or 2 for a selected
 item, 0 when dismissed, or nil while the window is open. The second item is
-selectable unless secondEnabled is false. An optional updateCallback returns
+selectable unless secondEnabled is false. The optional updateCallback returns
 updated title, first item, and second item strings while the dialog is open.
+The optional sixth argument controls whether the first item is selectable;
+it defaults to true. Existing calls that omit it keep their current behavior.
 */
 static int luaPopupMenu(lua_State* L)
 {
@@ -2168,6 +2170,7 @@ static int luaPopupMenu(lua_State* L)
     const char* first = luaL_checkstring(L, 2);
     const char* second = luaL_checkstring(L, 3);
     const bool secondEnabled = lua_gettop(L) < 4 || lua_toboolean(L, 4);
+    const bool firstEnabled = lua_gettop(L) < 6 || lua_toboolean(L, 6);
     std::function<void(ChoiceDialog*)> updateHandler;
     if (lua_gettop(L) >= 5 && lua_isfunction(L, 5)) {
       lua_pushvalue(L, 5);
@@ -2191,7 +2194,7 @@ static int luaPopupMenu(lua_State* L)
     }
     luaChoiceActive = true;
     luaChoiceDialog = new ChoiceDialog(
-        title, first, second, secondEnabled,
+        title, first, second, firstEnabled, secondEnabled,
         [](int choice) {
           luaChoiceResult = choice;
           luaChoiceReady = true;
