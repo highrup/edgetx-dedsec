@@ -52,10 +52,12 @@ class CenteredGpsUriChoice : public Choice
   void centerContentsVertically()
   {
     lv_obj_update_layout(lvobj);
-    if (icon) {
-      lv_obj_update_layout(icon);
-      lv_obj_set_y(icon,
-                   (lv_obj_get_height(lvobj) - lv_obj_get_height(icon)) / 2);
+    // ChoiceBase creates the existing dropdown arrow before its label.
+    lv_obj_t* arrowObject = lv_obj_get_child(lvobj, 0);
+    if (arrowObject) {
+      lv_obj_update_layout(arrowObject);
+      lv_obj_set_y(arrowObject,
+                   (lv_obj_get_height(lvobj) - lv_obj_get_height(arrowObject)) / 2);
     }
     lv_obj_update_layout(label);
     lv_obj_set_y(label, (lv_obj_get_height(lvobj) - lv_obj_get_height(label)) / 2);
