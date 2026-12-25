@@ -56,11 +56,14 @@ class CenteredGpsUriChoice : public Choice
     lv_obj_t* arrowObject = lv_obj_get_child(lvobj, 0);
     if (arrowObject) {
       lv_obj_update_layout(arrowObject);
-      lv_obj_set_y(arrowObject,
-                   (lv_obj_get_height(lvobj) - lv_obj_get_height(arrowObject)) / 2);
+      coord_t x = lv_obj_get_x(arrowObject);
+      lv_obj_center(arrowObject);
+      lv_obj_set_x(arrowObject, x);
     }
     lv_obj_update_layout(label);
-    lv_obj_set_y(label, (lv_obj_get_height(lvobj) - lv_obj_get_height(label)) / 2);
+    coord_t x = lv_obj_get_x(label);
+    lv_obj_center(label);
+    lv_obj_set_x(label, x);
   }
 };
 
@@ -96,11 +99,10 @@ void RadioGpsTool::buildBody(Window* window)
 {
   window->padAll(PAD_ZERO);
 
-  // Three bands, top to bottom: coordinates label, QR code, controls.
-  // The QR code takes whatever is left between the other two (capped at
-  // QR_SZ), so it can never overlap them whatever the screen size.
+  // The QR group is centered in the visible body area above the controls.
+  // The GPS text uses the black primary color on this black page, so its empty
+  // line must not be counted as visible content space above the QR.
   coord_t labelY = PAD_LARGE;
-  coord_t labelH = getFontHeight(FONT(L));
   coord_t bottomY = window->height() - EdgeTxStyles::UI_ELEMENT_HEIGHT - PAD_LARGE * 2;
   const coord_t bracketSize = PAD_LARGE;
   const coord_t bracketGap = PAD_SMALL;
@@ -108,8 +110,8 @@ void RadioGpsTool::buildBody(Window* window)
 
   // Treat the QR and its brackets as one group. The QR's own area must reserve
   // the brackets' actual outward reach at both ends, so the full group stays
-  // between the coordinate label and the fixed controls.
-  const coord_t groupTop = labelY + labelH;
+  // between the page body top and the fixed controls.
+  const coord_t groupTop = 0;
   const coord_t groupBottom = bottomY;
   const coord_t qrAreaY = groupTop + bracketExtent;
   const coord_t qrAreaH = groupBottom - bracketExtent - qrAreaY;

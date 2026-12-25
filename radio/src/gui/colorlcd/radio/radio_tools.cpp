@@ -33,6 +33,7 @@
 #include "standalone_lua.h"
 #include "etx_lv_theme.h"
 #include "lib_file.h"
+#include "static.h"
 
 //-----------------------------------------------------------------------------
 
@@ -293,6 +294,13 @@ __attribute__((weak)) void customUITools(std::list<ToolEntry>& tools) {}
 void RadioToolsPage::rebuild(Window* window)
 {
   window->clear();
+
+  auto art = new StaticIcon(
+      window, 0,
+      LCD_H * 5 / 8 - EdgeTxStyles::MENU_HEADER_HEIGHT,
+      ICON_APP_PAGE_BG, COLOR_THEME_PRIMARY2_INDEX);
+  lv_obj_add_flag(art->getLvObj(), LV_OBJ_FLAG_FLOATING);
+  lv_obj_move_background(art->getLvObj());
 
   std::list<ToolEntry> tools;
 

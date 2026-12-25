@@ -113,6 +113,10 @@ static const uint8_t mask_ui_widget_art[] __FLASH = {
 #include "mask_ui_widget_art.lbm"
 };
 
+static const uint8_t mask_app_page_bg[] __FLASH = {
+#include "mask_app_page_bg.lbm"
+};
+
 static const uint8_t mask_drone_pilot_1[] __FLASH = {
 #include "mask_widget_drone_pilot_1.lbm"
 };
@@ -563,6 +567,7 @@ static const _BuiltinIcon _builtinIcons[EDGETX_ICONS_COUNT] = {
     BI(ICON_FLIGHT_TRACKING, mask_flight_tracking),
     BI(ICON_UI_TOPBAR_ART, mask_ui_topbar_art),
     BI(ICON_UI_WIDGET_ART, mask_ui_widget_art),
+    BI(ICON_APP_PAGE_BG, mask_app_page_bg),
     BI(ICON_DRONE_PILOT_1, mask_drone_pilot_1),
     BI(ICON_DRONE_PILOT_2, mask_drone_pilot_2),
     BI(ICON_DRONE_PILOT_3, mask_drone_pilot_3),
