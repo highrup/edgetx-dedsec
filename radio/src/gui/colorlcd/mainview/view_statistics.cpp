@@ -86,7 +86,8 @@ class DebugInfoNumber : public Window
     coord_t prefixSize = 0;
     if (prefix != nullptr) {
       prefixSize = getTextWidth(prefix, 0, FONT(XS));
-      new StaticText(this, {0, 1, prefixSize, rect.h}, prefix,
+      const coord_t prefixY = getFontHeight(FONT(STD)) - getFontHeight(FONT(XS));
+      new StaticText(this, {0, prefixY, prefixSize, rect.h - prefixY}, prefix,
                      COLOR_THEME_PRIMARY2_INDEX, FONT(XS));
     }
     new DynamicNumber<uint32_t>(this,
@@ -278,7 +279,8 @@ void DebugViewPage::build(Window* window)
   line->padAll(PAD_TINY);
 
   // LUA timing data
-  new StaticText(line, rect_t{}, STR_LUA_SCRIPTS_LABEL);
+  new StaticText(line, {0, 0, LV_SIZE_CONTENT, DBG_B_HEIGHT},
+                 STR_LUA_SCRIPTS_LABEL);
 #if PORTRAIT
   line = window->newLine(grid);
   line->padAll(PAD_ZERO);
@@ -323,7 +325,7 @@ void DebugViewPage::build(Window* window)
 
   // Stacks data
   line->padTop(PAD_SMALL);
-  new StaticText(line, rect_t{}, STR_FREE_STACK);
+  new StaticText(line, {0, 0, LV_SIZE_CONTENT, DBG_B_HEIGHT}, STR_FREE_STACK);
 #if PORTRAIT
   line = window->newLine(grid2);
   line->padAll(PAD_ZERO);

@@ -43,9 +43,20 @@ class CenteredGpsUriChoice : public Choice
  public:
   using Choice::Choice;
 
-  void centerSelectedTextVertically()
+  void checkEvents() override
+  {
+    Choice::checkEvents();
+    centerContentsVertically();
+  }
+
+  void centerContentsVertically()
   {
     lv_obj_update_layout(lvobj);
+    if (icon) {
+      lv_obj_update_layout(icon);
+      lv_obj_set_y(icon,
+                   (lv_obj_get_height(lvobj) - lv_obj_get_height(icon)) / 2);
+    }
     lv_obj_update_layout(label);
     lv_obj_set_y(label, (lv_obj_get_height(lvobj) - lv_obj_get_height(label)) / 2);
   }
@@ -89,19 +100,26 @@ void RadioGpsTool::buildBody(Window* window)
   coord_t labelY = PAD_LARGE;
   coord_t labelH = getFontHeight(FONT(L));
   coord_t bottomY = window->height() - EdgeTxStyles::UI_ELEMENT_HEIGHT - PAD_LARGE * 2;
+  const coord_t bracketSize = PAD_LARGE;
+  const coord_t bracketGap = PAD_SMALL;
+  const coord_t bracketExtent = bracketGap + bracketSize;
 
-  coord_t qrAreaY = labelY + labelH + PAD_LARGE;
-  coord_t qrAreaH = bottomY - PAD_LARGE - qrAreaY;
-  coord_t qrSz = std::min({QR_SZ, qrAreaH, (coord_t)(window->width() - PAD_LARGE * 2)});
+  // Treat the QR and its brackets as one group. The QR's own area must reserve
+  // the brackets' actual outward reach at both ends, so the full group stays
+  // between the coordinate label and the fixed controls.
+  const coord_t groupTop = labelY + labelH;
+  const coord_t groupBottom = bottomY;
+  const coord_t qrAreaY = groupTop + bracketExtent;
+  const coord_t qrAreaH = groupBottom - bracketExtent - qrAreaY;
+  coord_t qrSz = std::min({QR_SZ, qrAreaH,
+                           (coord_t)(window->width() - PAD_LARGE * 2)});
   if (qrSz < 0) qrSz = 0;
 
   gpsLabel = new StaticText(window, {PAD_LARGE, labelY, LV_SIZE_CONTENT, 0}, "", COLOR_THEME_PRIMARY1_INDEX, FONT(L));
   const coord_t qrX = (window->width() - qrSz) / 2;
-  const coord_t qrY = qrAreaY + (qrAreaH - qrSz) / 2 - PAD_SMALL;
+  const coord_t qrY = qrAreaY + (qrAreaH - qrSz) / 2;
   gpsQR = new QRCode(window, qrX, qrY, qrSz, "");
 
-  const coord_t bracketSize = PAD_LARGE;
-  const coord_t bracketGap = PAD_SMALL;
   static const lv_point_t topLeft[] = {{0, PAD_LARGE}, {0, 0}, {PAD_LARGE, 0}};
   static const lv_point_t topRight[] = {{0, 0}, {PAD_LARGE, 0}, {PAD_LARGE, PAD_LARGE}};
   static const lv_point_t bottomRight[] = {{PAD_LARGE, 0}, {PAD_LARGE, PAD_LARGE}, {0, PAD_LARGE}};
@@ -123,7 +141,7 @@ void RadioGpsTool::buildBody(Window* window)
         uriType = value;
         refresh();
       });
-  uriChoice->centerSelectedTextVertically();
+  uriChoice->centerContentsVertically();
 
   new TextButton(window,
                 {window->width() - BTN_SZ - PAD_LARGE * 2, bottomY, BTN_SZ, 0},
