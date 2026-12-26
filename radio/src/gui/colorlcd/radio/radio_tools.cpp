@@ -296,7 +296,7 @@ void RadioToolsPage::rebuild(Window* window)
   window->clear();
 
   auto art = new StaticIcon(
-      window, 0, -EdgeTxStyles::MENU_HEADER_HEIGHT,
+      window, 0, -window->top() - PAD_SMALL,
       ICON_APP_PAGE_BG, COLOR_THEME_PRIMARY2_INDEX);
   lv_obj_add_flag(art->getLvObj(), LV_OBJ_FLAG_FLOATING);
   lv_obj_move_background(art->getLvObj());
