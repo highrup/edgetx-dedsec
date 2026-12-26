@@ -296,7 +296,7 @@ void RadioToolsPage::rebuild(Window* window)
   window->clear();
 
   auto art = new StaticIcon(
-      window, 0, -window->top() - PAD_SMALL,
+      window, 0, -window->top(),
       ICON_APP_PAGE_BG, COLOR_THEME_PRIMARY2_INDEX);
   lv_obj_add_flag(art->getLvObj(), LV_OBJ_FLAG_FLOATING);
   lv_obj_move_background(art->getLvObj());
@@ -379,7 +379,8 @@ void RadioToolsPage::rebuild(Window* window)
 
   tools.sort(tool_compare_nocase);
 
-  window->setFlexLayout(LV_FLEX_FLOW_ROW_WRAP, PAD_MEDIUM);
+  window->setFlexLayout(LV_FLEX_FLOW_ROW_WRAP, PAD_MEDIUM, LV_PCT(100),
+                        window->height());
 
   for (const auto& tool : tools) {
     new ToolButton(window, tool);
